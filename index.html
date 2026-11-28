@@ -331,33 +331,55 @@ function handleTap(cx, cy) {
   }
 }
 canvas.addEventListener('touchstart', e => {
-  if (e.touches.length === 1) { dragX = e.touches.clientX; dragY = e.touches.clientY; handleTap(dragX, dragY); }
-  else if (e.touches.length === 2) { dragX = dragY = null; pinch = Math.hypot(e.touches.clientX - e.touches.clientX, e.touches.clientY - e.touches.clientY); }
-}, { passive: true });
-canvas.addEventListener('touchmove', e => {
-  if (e.touches.length === 1 && dragY !== null) {
-    tilt = Math.max(0.08, Math.min(1.2, tilt + (e.touches.clientY - dragY) * 0.005));
-    yaw += (e.touches.clientX - dragX) * 0.006; dragX = e.touches.clientX; dragY = e.touches.clientY;
-  } else if (e.touches.length === 2 && pinch && pinch > 5) {
-    const d = Math.hypot(e.touches.clientX - e.touches.clientX, e.touches.clientY - e.touches.clientY);
-    if (d > 5) { zoom = Math.max(0.5, Math.min(2.4, zoom * (d / pinch))); pinch = d; }
+  if (e.touches.length === 1) {
+    const t0 = e.touches.item(0);
+    dragX = t0.clientX; dragY = t0.clientY;
+    handleTap(dragX, dragY);
+  } else if (e.touches.length === 2) {
+    dragX = dragY = null;
+    const t0 = e.touches.item(0), t1 = e.touches.item(1);
+    pinch = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
   }
 }, { passive: true });
+
+canvas.addEventListener('touchmove', e => {
+  if (e.touches.length === 1 && dragY !== null) {
+    const t0 = e.touches.item(0);
+    tilt = Math.max(0.08, Math.min(1.2, tilt + (t0.clientY - dragY) * 0.005));
+    yaw += (t0.clientX - dragX) * 0.006;
+    dragX = t0.clientX; dragY = t0.clientY;
+  } else if (e.touches.length === 2 && pinch && pinch > 10) {
+    const t0 = e.touches.item(0), t1 = e.touches.item(1);
+    const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+    if (d > 10 && isFinite(d / pinch)) {
+      zoom = Math.max(0.55, Math.min(2.4, zoom * (d / pinch)));
+      pinch = d;
+    }
+  }
+}, { passive: true });
+
 canvas.addEventListener('touchend', () => { dragX = dragY = pinch = null; });
 canvas.addEventListener('mousedown', e => { dragX = e.clientX; dragY = e.clientY; handleTap(e.clientX, e.clientY); });
 canvas.addEventListener('mousemove', e => {
   if (dragY !== null) { tilt = Math.max(0.08, Math.min(1.2, tilt + (e.clientY - dragY) * 0.004)); yaw += (e.clientX - dragX) * 0.005; dragX = e.clientX; dragY = e.clientY; }
 });
 canvas.addEventListener('mouseup', () => { dragX = dragY = null; });
-canvas.addEventListener('wheel', e => { zoom = Math.max(0.5, Math.min(2.4, zoom - e.deltaY * 0.001)); }, { passive: true });
+canvas.addEventListener('wheel', e => { zoom = Math.max(0.55, Math.min(2.4, zoom - e.deltaY * 0.001)); }, { passive: true });
 
 function render() {
-  W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
   if (!paused) time += 0.016 * speedMult;
   const bg = ctx.createRadialGradient(W * 0.46, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.9);
   bg.addColorStop(0, '#122256'); bg.addColorStop(0.45, '#070e2b'); bg.addColorStop(1, '#010206');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  // Сияющий Млечный Путь (туманность + россыпь мерцающих звёздных пылинок)
+
   ctx.save(); ctx.translate(W * 0.5, H * 0.5); ctx.rotate(roll - 0.12);
   const neb1 = ctx.createRadialGradient(-W * 0.1, -H * 0.04, 10, 0, 0, W * 0.72);
   neb1.addColorStop(0, 'rgba(168,85,247,0.18)'); neb1.addColorStop(0.35, 'rgba(56,189,248,0.13)');
@@ -368,6 +390,7 @@ function render() {
     ctx.beginPath(); ctx.arc(m.u * W * 0.6, m.v * H, m.r, 0, 6.28); ctx.fill();
   });
   ctx.restore(); ctx.globalAlpha = 1;
+
   stars.forEach(s => {
     const sx = s.x * W, sy = s.y * H, alpha = Math.max(0.1, Math.min(1, s.a + Math.sin(time * 3 + s.p) * 0.25));
     ctx.fillStyle = s.c; ctx.globalAlpha = alpha; ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, 6.28); ctx.fill();
@@ -377,6 +400,7 @@ function render() {
     }
   });
   ctx.globalAlpha = 1;
+
   const cometCycle = (time * 0.14) % 1;
   if (cometCycle < 0.72) {
     const t = (cometCycle / 0.72) * 2 - 1, cpt = project(t * 650, (t * t - 0.35) * 240, t * 320 - 120), sunPt = project(0, 0, 0);
@@ -391,6 +415,7 @@ function render() {
       ctx.fillStyle = headGlow; ctx.beginPath(); ctx.arc(cpt.x, cpt.y, 8 * cpt.scale, 0, 6.28); ctx.fill();
     }
   }
+
   bodies.forEach(b => {
     if (!b.orb) return; ctx.beginPath(); let st = false;
     for (let a = 0; a <= 6.35; a += 0.08) {
@@ -399,6 +424,7 @@ function render() {
     }
     ctx.strokeStyle = selectedId === b.id ? 'rgba(165,180,252,0.8)' : 'rgba(130,165,255,0.28)'; ctx.lineWidth = 1.2; ctx.stroke();
   });
+
   const list = [];
   bodies.forEach(b => {
     if (!paused) b.a += b.sp * speedMult;
@@ -411,11 +437,13 @@ function render() {
       }
     }
   });
+
   asteroids.forEach(a => {
     if (!paused) { a.a += a.sp * speedMult; a.rot += a.rotSp * speedMult; }
     const pt = project(Math.cos(a.a) * a.orb, a.y, Math.sin(a.a) * a.orb);
     if (pt) list.push({ isAst: true, x: pt.x, y: pt.y, r: a.s * pt.scale, depth: pt.depth, rot: a.rot, shade: a.shade });
   });
+
   list.sort((a, b) => b.depth - a.depth); drawnItems = list;
   list.forEach(it => {
     if (it.isAst) {
@@ -429,5 +457,3 @@ render();
 </script>
 </body>
 </html>
-
-
