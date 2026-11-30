@@ -317,11 +317,12 @@ const milkyWay = Array.from({length: 450}, () => ({ u: (Math.random() - 0.5) * 1
 const asteroids = Array.from({length: 420}, (_, idx) => { const isKuiper = idx > 160 && idx <= 260, isProto = idx > 260; return { isProto, orb: isProto ? (65 + Math.random() * 510) : (isKuiper ? (530 + Math.random() * 45) : (252 + (Math.random() - 0.5) * 20)), a: Math.random() * 6.28, sp: (isKuiper ? 0.0016 : 0.007) + Math.random() * 0.003, y: (Math.random() - 0.5) * (isProto ? 18 : (isKuiper ? 14 : 7)), s: Math.random() * 2.4 + 0.8, rot: Math.random() * 6.28, rotSp: (Math.random() - 0.5) * 0.04, shade: ['#94a3b8', '#cbd5e1', '#a8a29e', '#78716c'][Math.floor(Math.random() * 4)] }; });
 
 const secretsData = {
-  saturn: { title: "✨ Предел Роша (Сатурн)", hint: "Подсказка: нажми 3 раза подряд на кольца Сатурна в настоящем времени.", story: "Тайна ледяной короны: 150 млн лет назад ледяной спутник Хризалида подошёл слишком близко к Сатурну. Гравитация гиганта разорвала его в клочья, а миллиарды осколков выстроились в идеальные кольца с тёмной щелью Кассини посередине." },
-  jupiter: { title: "🌪️ Вечный шторм (Юпитер)", hint: "Подсказка: нажми 3 раза подряд на самого большого гиганта.", story: "Секрет Большого Красного Пятна: этот гигантский ураган бушует уже больше 350 лет. Внутри него легко поместилась бы вся Земля, а скорость ветра на краях достигает 430 км/ч!" },
-  theia: { title: "💥 Свидетель Большого ДТП", hint: "Подсказка: включи Машину времени (4,5 млрд лет назад) и нажми на гостью рядом с Землёй.", story: "Рождение близнецов: за долю секунды до столкновения планета Тейя размером с Марс летит наперерез Прото-Земле. Удар подарит Земле железное ядро и магнитный щит, а из обломков родится Луна." },
-  pluto: { title: "👑 Справедливость для Плутона", hint: "Подсказка: открой карточку Плутона и нажми секретную кнопку внизу.", story: "Реванш изгоя: в 2006 году астрономы вычеркнули Плутон из списка больших планет, но для миллионов людей он навсегда остался 9-й планетой с огромным ледяным сердцем на поверхности." }
+  saturn: { title: "✨ Предел Роша (Сатурн)", hint: "Как открыть: найди Сатурн (жёлтая планета с кольцами) и быстро нажми 3 раза прямо по его кольцам.", story: "Тайна ледяной короны: 150 млн лет назад ледяной спутник Хризалида подошёл слишком близко к Сатурну. Гравитация гиганта разорвала его в клочья, а миллиарды осколков выстроились в кольца с тёмной щелью Кассини." },
+  jupiter: { title: "🌪️ Вечный шторм (Юпитер)", hint: "Как открыть: найди Юпитер (самая большая полосатая планета) и быстро нажми на него 3 раза подряд.", story: "Секрет Большого Красного Пятна: этот гигантский ураган бушует уже больше 350 лет. Внутри него легко поместилась бы вся Земля, а скорость ветра достигает 430 км/ч!" },
+  theia: { title: "💥 Свидетель Большого ДТП", hint: "Как открыть: нажми сверху на кнопку «⏳ Эпоха: Настоящее» (станет 4,5 млрд лет назад), найди Землю и нажми на оранжевую планету Тейю, которая летит прямо за ней.", story: "Рождение близнецов: за долю секунды до столкновения планета Тейя размером с Марс летит наперерез Прото-Земле. Удар подарит Земле магнитный щит, а из обломков родится Луна." },
+  pluto: { title: "👑 Справедливость для Плутона", hint: "Как открыть: открой левое меню (☰), выбери в самом низу «Плутон» и нажми в его карточке розовую кнопку «👑 Вернуть статус 9-й планеты».", story: "Реванш изгоя: в 2006 году астрономы вычеркнули Плутон из списка больших планет, но для миллионов людей он навсегда остался 9-й планетой с огромным ледяным сердцем." }
 };
+
 const unlockedSecrets = new Set();
 function unlockSecret(key) {
   if (!secretsData[key] || unlockedSecrets.has(key)) return;
@@ -343,7 +344,8 @@ function renderAchievements() {
 }
 renderAchievements();
 let drawnItems = [], dragX = null, dragY = null, downX = 0, downY = 0, moved = false, pinch = null;
-let saturnTaps = 0, jupTaps = 0, tapTimer = null, ringBurst = 0, jupBurst = 0, plutoBoost = 0;
+let saturnTaps = 0, jupTaps = 0, tapTimer = null, ringBurst = 0, jupBurst = 0, plutoBoost = 0, theiaCrash = 0;
+
 
 const listEl = document.getElementById('planetList'), sideNav = document.getElementById('sideNav'), card = document.getElementById('info-card');
 const guideModal = document.getElementById('guide-modal'), storyModal = document.getElementById('story-modal'), achModal = document.getElementById('ach-modal');
@@ -488,29 +490,40 @@ function drawSphere(it) {
 }
 function handleTap(cx, cy) {
   sideNav.classList.remove('open');
-  let best = null, bestScore = Infinity;
+  let best = null, bestScore = Infinity, bestDist = 0;
   for (let i = drawnItems.length - 1; i >= 0; i--) {
     const it = drawnItems[i];
     if (it.isAst) continue;
     const id = it.data.id;
-    const hitRadius = id === 'saturn' ? (it.r * 2.1 + 10) : (id === 'sun' ? it.r + 2 : (id === 'moon' ? it.r + 6 : it.r + 14));
+    const hitRadius = id === 'saturn' ? (it.r * 2.2 + 12) : (id === 'sun' ? it.r + 2 : (id === 'moon' ? it.r + 6 : it.r + 14));
     const dist = Math.hypot(cx - it.x, cy - it.y);
     if (dist <= hitRadius) {
       const score = id === 'sun' ? dist + 18 : (id === 'moon' ? dist + 12 : dist);
-      if (score < bestScore) { bestScore = score; best = it; }
+      if (score < bestScore) { bestScore = score; best = it; bestDist = dist; }
     }
   }
   if (best) {
-    selectBody(best.data, true);
-    if (best.data.id === 'saturn' && !isPast) {
+    if (best.data.id === 'theia') {
+      theiaCrash = 1.0; card.style.display = 'none'; unlockSecret('theia');
+      setTimeout(() => selectBody(best.data, true), 1100);
+      return;
+    }
+    // Если нажали именно на кольца Сатурна (дальше радиуса самой планеты) — плашку не открываем!
+    if (best.data.id === 'saturn' && !isPast && bestDist > best.r + 4) {
       saturnTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 1400);
+      ringBurst = Math.max(ringBurst, 0.25); // Лёгкая вспышка колец при каждом тапе
       if (saturnTaps >= 3) { saturnTaps = 0; ringBurst = 1.0; card.style.display = 'none'; unlockSecret('saturn'); }
-    } else if (best.data.id === 'jupiter') {
+      return;
+    }
+    selectBody(best.data, true);
+    if (best.data.id === 'jupiter') {
       jupTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { jupTaps = 0; }, 1400);
+      if (jupTaps === 2) card.style.display = 'none'; // Прячем плашку перед 3-м тапом
       if (jupTaps >= 3) { jupTaps = 0; jupBurst = 1.0; card.style.display = 'none'; unlockSecret('jupiter'); }
     }
   }
 }
+
 
 canvas.addEventListener('touchstart', e => {
   if (e.touches.length === 1) { const t0 = e.touches.item(0); downX = dragX = t0.clientX; downY = dragY = t0.clientY; moved = false; }
@@ -595,12 +608,28 @@ function render() {
           const ma = time * 2.2, mx = wx + Math.cos(ma) * 34, mz = wz + Math.sin(ma) * 34, mp = project(mx, -4, mz);
           if (mp) list.push({ data: { id: 'moon', name: 'Луна', type: 'Спутник Земли', age: '4,51 млрд лет', desc: 'Единственный спутник Земли.', hist: 'Образовалась из обломков после столкновения молодой Земли с Тейей.', fact: 'Всегда повёрнута к Земле одной стороной.', joke: 'Близняшка Земли без «тараканов», управляющая нашими приливами.', pastName: 'Луна', pastAge: 'Ещё не родилась', pastDesc: 'Луны ещё нет — она появится из обломков столкновения Земли и Тейи.', pastHist: 'Материал будущей Луны пока находится внутри Земли и Тейи.', pastFact: 'Сразу после рождения Луна была в 15 раз ближе к Земле.', pastJoke: 'Пока существует только в виде проекта.', diam: '3 474 км', temp: '-53 °C', year: '27,3 сут', glow: 'rgba(255,255,255,0.55)', tex: texMap.moon }, x: mp.x, y: mp.y, r: 6.2 * mp.scale, depth: mp.depth, wx: mx, wz: mz });
         } else {
-          const ta = b.a - 0.32, tx = Math.cos(ta) * 176, tz = Math.sin(ta) * 176, tp = project(tx, 5, tz);
-          if (tp) list.push({ data: { id: 'theia', name: 'Планета Тейя', type: 'Протопланета', age: '4,54 млрд лет назад', desc: 'Древняя планета размером с Марс, летящая наперерез молодой Земле.', hist: 'Столкнётся с Прото-Землёй по касательной, отдав ей своё железное ядро и породив Луну.', fact: 'Названа в честь титаниды Тейи — матери богини Луны Селены.', joke: 'Камикадзе Солнечной системы: пожертвовала собой, чтобы у Земли появились Луна и приливы.', pastName: 'Протопланета Тейя', pastAge: 'За миг до столкновения', pastDesc: 'Древняя планета размером с Марс, сближающаяся с молодой Землёй.', pastHist: 'Через мгновение она врежется в Землю по касательной — из обломков родится Луна.', pastFact: 'Названа в честь титаниды Тейи — матери богини Луны Селены.', pastJoke: 'Главный участник космического ДТП, подарившего нам романтику лунных ночей.', diam: '6 100 км', temp: '+1 200 °C', year: '368 сут', glow: 'rgba(249,115,22,0.75)', tex: texMap.lava }, x: tp.x, y: tp.y, r: 12 * tp.scale, depth: tp.depth, wx: tx, wz: tz });
+          if (theiaCrash > 0) theiaCrash = Math.max(0, theiaCrash - 0.012);
+          const impactProgress = theiaCrash > 0 ? Math.sin(theiaCrash * Math.PI) : 0;
+          const ta = b.a - 0.32 * (1 - impactProgress);
+          const rad = 176 - 6 * impactProgress;
+          const tx = Math.cos(ta) * rad, tz = Math.sin(ta) * rad, tp = project(tx, 5 * (1 - impactProgress), tz);
+          if (tp) {
+            list.push({ data: { id: 'theia', name: 'Планета Тейя', type: 'Протопланета', age: '4,54 млрд лет назад', desc: 'Древняя планета размером с Марс, летящая наперерез молодой Земле.', hist: 'Столкнётся с Прото-Землёй по касательной, отдав ей своё железное ядро и породив Луну.', fact: 'Названа в честь титаниды Тейи — матери богини Луны Селены.', joke: 'Камикадзе Солнечной системы: пожертвовала собой, чтобы у Земли появились Луна и приливы.', pastName: 'Протопланета Тейя', pastAge: 'Столкновение с Землёй!', pastDesc: 'Древняя планета размером с Марс в момент касательного удара о молодую Землю.', pastHist: 'Железное ядро Тейи сливается с земным, а выброшенная на орбиту мантия формирует Луну.', pastFact: 'Названа в честь титаниды Тейи — матери богини Луны Селены.', pastJoke: 'Главный участник космического ДТП, подарившего нам романтику лунных ночей.', diam: '6 100 км', temp: '+1 200 °C', year: '368 сут', glow: 'rgba(249,115,22,0.75)', tex: texMap.lava }, x: tp.x, y: tp.y, r: 12 * tp.scale, depth: tp.depth, wx: tx, wz: tz });
+            if (impactProgress > 0.2) {
+              const flash = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, 65 * pt.scale * impactProgress);
+              flash.addColorStop(0, `rgba(255, 255, 255, ${impactProgress})`);
+              flash.addColorStop(0.4, `rgba(251, 146, 60, ${0.85 * impactProgress})`);
+              flash.addColorStop(1, 'rgba(234, 88, 12, 0)');
+              ctx.fillStyle = flash; ctx.beginPath(); ctx.arc(pt.x, pt.y, 65 * pt.scale * impactProgress, 0, 6.28); ctx.fill();
+              for (let k = 0; k < 18; k++) {
+                const ang = (k / 18) * 6.28 + time * 5, dist = (15 + 48 * impactProgress) * pt.scale;
+                ctx.fillStyle = `rgba(254, 240, 138, ${impactProgress})`;
+                ctx.beginPath(); ctx.arc(pt.x + Math.cos(ang) * dist, pt.y + Math.sin(ang) * dist * 0.6, Math.max(1.5, 3 * pt.scale), 0, 6.28); ctx.fill();
+              }
+            }
+          }
         }
-      }
-    }
-  });
+);
 
   asteroids.forEach(a => {
     if (a.isProto && !isPast) return;
