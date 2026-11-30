@@ -185,45 +185,27 @@ document.getElementById('musicBtn').onclick = function() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AC();
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 320; // Срезает резкий гул, оставляя мягкое тепло
-    const master = audioCtx.createGain();
-    master.gain.value = 0.06;
-    filter.connect(master);
-    master.connect(audioCtx.destination);
-
-    // Мягкий глубокий аккорд (Ля минор)
-    [110, 164.81, 220].forEach((freq, i) => {
-      const osc = audioCtx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      osc.connect(filter);
-      osc.start();
-    });
-
-    // Редкие космические «звёздные» переливы
-    const notes = [329.63, 392.00, 440.00, 523.25, 659.25];
-    chimeTimer = setInterval(() => {
+    const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 659.25];
+    const playDrop = () => {
       if (!isPlaying || audioCtx.state !== 'running') return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
       osc.type = 'sine';
       osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
       const now = audioCtx.currentTime;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.025, now + 0.8);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 3.6);
-    }, 2600);
+      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.6);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 4.3);
+    };
+    chimeTimer = setInterval(playDrop, 2200);
+    setTimeout(playDrop, 150);
   }
   if (!isPlaying) { audioCtx.resume(); isPlaying = true; this.textContent = '🔊 Космос'; this.classList.add('playing'); }
   else { audioCtx.suspend(); isPlaying = false; this.textContent = '🔇 Звук'; this.classList.remove('playing'); }
 };
 
+function makeTex(type) {
   const off = document.createElement('canvas'); off.width = 256; off.height = 128;
   const o = off.getContext('2d');
   if (type === 'sun' || type === 'youngSun') {
@@ -273,165 +255,28 @@ document.getElementById('musicBtn').onclick = function() {
 }
 const texMap = { sun: makeTex('sun'), youngSun: makeTex('youngSun'), lava: makeTex('lava'), wetMars: makeTex('wetMars'), mercury: makeTex('mercury'), venus: makeTex('venus'), earth: makeTex('earth'), mars: makeTex('mars'), jupiter: makeTex('jupiter'), saturn: makeTex('saturn'), uranus: makeTex('uranus'), neptune: makeTex('neptune'), moon: makeTex('moon') };
 const bodies = [
-  {
-    id: 'sun', isSun: true, name: "Солнце", type: "Жёлтый карлик", age: "4,60 млрд лет",
-    desc: "Центральная звезда системы, удерживающая гравитацией все планеты.",
-    hist: "Родилось из газопылевого облака, сжавшегося от ударной волны сверхновой.",
-    fact: "Свет от Солнца летит до Земли 8 минут 20 секунд.",
-    joke: "Единственный босс, вокруг которого реально вертится всё.",
-    pastName: "Молодое Солнце (Т Тельца)", pastAge: "Только зажглось",
-    pastDesc: "Буйная молодая звезда, испускающая мощнейшие вспышки и солнечный ветер.",
-    pastHist: "Светило на 30% тусклее, но вращалось в 10 раз быстрее и сдувало лишний газ.",
-    pastFact: "Вокруг молодого Солнца вращался плотный протопланетный диск из пыли.",
-    pastJoke: "Гиперактивный подросток, разбрасывающий радиацию во все стороны.",
-    diam: "1 392 700 км", temp: "+5 500 °C", year: "8 планет", orb: 0, r: 52, sp: 0, a: 0, color: "#fbbf24", glow: "rgba(255,160,20,0.85)", tex: texMap.sun, pastTex: texMap.youngSun
-  },
-  {
-    id: 'mercury', name: "Меркурий", type: "Земная группа", age: "4,50 млрд лет",
-    desc: "Самая близкая к Солнцу планета с гигантским железным ядром.",
-    hist: "В юности пережил столкновение с крупной протопланетой, сорвавшее почти всю его кору.",
-    fact: "День на Меркурии длится вдвое дольше его года.",
-    joke: "Живёт у батареи: днём +430 °C, ночью -180 °C.",
-    pastName: "Прото-Меркурий", pastAge: "Эпоха бомбардировок",
-    pastDesc: "Раскалённый шар из магмы, который был вдвое крупнее нынешнего.",
-    pastHist: "Прямо сейчас в него врезается гигантский астероид, сдирая каменную мантию.",
-    pastFact: "После удара у Меркурия осталось самое большое железное ядро среди планет.",
-    pastJoke: "Ещё целый, но уже готовится к самому жёсткому редизайну в системе.",
-    diam: "4 879 км", temp: "+167 °C", year: "88 сут • 0 спутн.", orb: 82, r: 11, sp: 0.022, a: 0.6, color: "#a8a29e", glow: "rgba(214,211,209,0.5)", tex: texMap.mercury, pastTex: texMap.lava
-  },
-  {
-    id: 'venus', name: "Венера", type: "Земная группа", age: "4,50 млрд лет",
-    desc: "Самая горячая планета системы с облаками из серной кислоты.",
-    hist: "Потеряла свои древние океаны из-за близости к Солнцу и парникового эффекта.",
-    fact: "Вращается в обратную сторону — Солнце там встаёт на западе.",
-    joke: "Сестра-близнец Земли, которая слишком увлеклась солярием.",
-    pastName: "Юная Венера", pastAge: "До парникового ада",
-    pastDesc: "Молодая остывающая планета с первичными океанами и паровой атмосферой.",
-    pastHist: "В первые сотни миллионов лет на Венере вполне могла существовать жидкая вода.",
-    pastFact: "Позже мощный удар раскрутил Венеру в обратную сторону, а вода испарилась.",
-    pastJoke: "Пока ещё подаёт надежды как курорт, но скоро здесь закипят даже камни.",
-    diam: "12 104 км", temp: "+464 °C", year: "225 сут • 0 спутн.", orb: 122, r: 16, sp: 0.016, a: 2.5, color: "#facc15", glow: "rgba(250,204,21,0.55)", tex: texMap.venus, pastTex: texMap.lava
-  },
-  {
-    id: 'earth', name: "Земля", type: "Земная группа", age: "4,54 млрд лет",
-    desc: "Единственный известный мир с океанами воды и биосферой.",
-    hist: "После столкновения с планетой Тейей обрела мощное магнитное поле и Луну.",
-    fact: "71% поверхности Земли покрыт мировым океаном.",
-    joke: "Близняшка Луны с бонусом в виде «тараканов», делающих сайты.",
-    pastName: "Прото-Земля (Гадей)", pastAge: "Океан магмы",
-    pastDesc: "Раскалённый лавовый шар без кислорода и континентов.",
-    pastHist: "Рядом по орбите летит планета Тейя — через миг они столкнутся и создадут Луну.",
-    pastFact: "Сутки на молодой Земле длились всего 6 часов — она крутилась как волчок.",
-    pastJoke: "Никаких тараканов и людей — только сплошная лава и ожидание главного ДТП.",
-    diam: "12 742 км", temp: "+15 °C", year: "365 сут • 1 спутн.", orb: 170, r: 18, sp: 0.012, a: 1.35, color: "#38bdf8", glow: "rgba(56,189,248,0.7)", tex: texMap.earth, pastTex: texMap.lava, hasMoon: true
-  },
-  {
-    id: 'mars', name: "Марс", type: "Земная группа", age: "4,50 млрд лет",
-    desc: "Красная планета с ледяными шапками и гигантскими вулканами.",
-    hist: "Потерял магнитное поле и атмосферу из-за быстрого остывания ядра.",
-    fact: "Вулкан Олимп на Марсе в 2,5 раза выше Эвереста (21 км).",
-    joke: "Младший брат, которому Юпитер не дал доесть кашу.",
-    pastName: "Голубой Марс", pastAge: "Эпоха рек и морей",
-    pastDesc: "Влажная планета с глубокими реками и целым океаном в северном полушарии.",
-    pastHist: "В те времена у Марса ещё работало магнитное поле, защищавшее воду.",
-    pastFact: "На древнем Марсе шли дожди, а по руслам текли полноводные реки.",
-    pastJoke: "Был приличным курортом с морем, пока не забыл оплатить счёт за магнитное поле.",
-    diam: "6 779 км", temp: "-63 °C", year: "687 сут • 2 спутн.", orb: 220, r: 15.5, sp: 0.0095, a: 4.4, color: "#f43f5e", glow: "rgba(244,63,94,0.65)", tex: texMap.mars, pastTex: texMap.wetMars
-  },
-  {
-    id: 'jupiter', name: "Юпитер", type: "Газовый гигант", age: "4,56 млрд лет",
-    desc: "Крупнейшая планета системы, тяжелее всех остальных вместе взятых.",
-    hist: "Первенец системы: его ядро быстро выросло и пропылесосило весь газ вокруг.",
-    fact: "Большое Красное Пятно — ураган шириной больше Земли.",
-    joke: "Главный авторитет: сам отожрался, Марса оставил голодным.",
-    pastName: "Юпитер-мигрант", pastAge: "Великий поворот",
-    pastDesc: "Гигантский газовый пылесос, сместившийся ближе к Солнцу.",
-    pastHist: "Своей гравитацией он разогнал астероиды и не дал вырасти планете рядом.",
-    pastFact: "Если бы не обратный манёвр Сатурна, Юпитер мог бы поглотить внутренние планеты.",
-    pastJoke: "Ворвался в центр района, съел всю еду и устроил гравитационный беспредел.",
-    diam: "139 820 км", temp: "-110 °C", year: "11,8 лет • 95 спутн.", orb: 295, r: 36, sp: 0.006, a: 1.75, color: "#fb923c", glow: "rgba(251,146,60,0.6)", tex: texMap.jupiter, pastTex: texMap.jupiter
-  },
-  {
-    id: 'saturn', name: "Сатурн", type: "Газовый гигант", age: "4,50 млрд лет",
-    desc: "Газовый гигант с самой эффектной системой ледяных колец.",
-    hist: "Разорвал гравитацией ледяной спутник Хризалиду 150 млн лет назад, создав кольца.",
-    fact: "Плотность Сатурна меньше воды — он мог бы плавать в океане.",
-    joke: "Главный абьюзер-эстет: разбил свой спутник и носит как украшение.",
-    pastName: "Голый Сатурн (без колец)", pastAge: "До разрушения Хризалиды",
-    pastDesc: "Обычный жёлтый газовый гигант — в эту эпоху у него ещё не было колец!",
-    pastHist: "Вокруг него мирно кружила ледяная луна Хризалида до пересечения предела Роша.",
-    pastFact: "Кольца Сатурна моложе динозавров — в ранней системе их не существовало.",
-    pastJoke: "Пока ходит без украшений и не подозревает, что скоро разорвёт свой спутник.",
-    diam: "116 460 км", temp: "-140 °C", year: "29,4 года • 146 спутн.", orb: 375, r: 30, sp: 0.0045, a: 5.5, color: "#fde047", glow: "rgba(253,224,71,0.55)", tex: texMap.saturn, pastTex: texMap.saturn, hasRings: true
-  },
-  {
-    id: 'uranus', name: "Уран", type: "Ледяной гигант", age: "4,50 млрд лет",
-    desc: "Ледяной гигант бирюзового цвета, вращающийся лёжа на боку.",
-    hist: "Был вытолкнут на окраину и опрокинут ударом огромной ледяной протопланеты.",
-    fact: "Каждый полюс Урана 42 года освещается Солнцем, а затем 42 года во тьме.",
-    joke: "Решил, что вращаться стоя скучно, и катится лёжа на боку.",
-    pastName: "Вертикальный Уран", pastAge: "До великого удара",
-    pastDesc: "Ледяной гигант, который в молодости вращался абсолютно ровно.",
-    pastHist: "Формировался ближе к Солнцу, пока гравитация не вышвырнула его наружу.",
-    pastFact: "Скоро в него врежется тело вдвое тяжелее Земли и опрокинет ось на 98°.",
-    pastJoke: "Ещё стоит ровно и порядочно, но космический подкат сбоку уже на подлёте.",
-    diam: "50 724 км", temp: "-195 °C", year: "84 года • 28 спутн.", orb: 445, r: 22, sp: 0.0032, a: 3.3, color: "#22d3ee", glow: "rgba(34,211,238,0.55)", tex: texMap.uranus, pastTex: texMap.uranus
-  },
-  {
-    id: 'neptune', name: "Нептун", type: "Ледяной гигант", age: "4,50 млрд лет",
-    desc: "Самая далёкая большая планета со сверхзвуковыми ветрами.",
-    hist: "Мигрировал в пояс Койпера и силой захватил в плен карликовую планету Тритон.",
-    fact: "Скорость ветров на Нептуне достигает 2100 км/ч.",
-    joke: "Обиделся на выселение, похитил Тритон и устроил сквозняк.",
-    pastName: "Ближний Нептун", pastAge: "До переезда на окраину",
-    pastDesc: "Молодой ледяной гигант, живший ближе к Солнцу, чем Уран!",
-    pastHist: "Позже Юпитер и Сатурн поменяли Нептун и Уран местами и вытолкнули в даль.",
-    pastFact: "В ту эпоху спутник Тритон ещё был свободной планетой в поясе Койпера.",
-    pastJoke: "Ещё не успел никого похитить и не знает, что его выселят на самый край.",
-    diam: "49 244 км", temp: "-201 °C", year: "165 лет • 16 спутн.", orb: 505, r: 21, sp: 0.0024, a: 0.2, color: "#3b82f6", glow: "rgba(59,130,246,0.65)", tex: texMap.neptune, pastTex: texMap.neptune
-  },
-  {
-    id: 'pluto', name: "Плутон", type: "Карликовая планета", age: "4,50 млрд лет",
-    desc: "Крупнейший мир пояса Койпера с гигантским ледяным сердцем.",
-    hist: "76 лет считался 9-й планетой, пока в 2006 году его не перевели в карликовые.",
-    fact: "Меньше Луны и кружится со спутником Хароном вокруг общей точки.",
-    joke: "Официальный изгой: выгнали из клуба планет, но он нарисовал себе сердечко.",
-    pastName: "Молодой Плутон", pastAge: "Наравне со всеми",
-    pastDesc: "Один из тысяч ледяных зародышей в густом первичном поясе Койпера.",
-    pastHist: "Миграция Нептуна вытолкнула Плутон на вытянутую наклонную орбиту.",
-    pastFact: "В те времена никто ещё не делил планеты на «большие» и «карликовые».",
-    pastJoke: "Пока не знает, что через 4,5 млрд лет его обидят астрономы на Земле.",
-    diam: "2 376 км", temp: "-229 °C", year: "248 лет • 5 спутн.", orb: 560, r: 9.5, sp: 0.0018, a: 4.1, color: "#fbcfe8", glow: "rgba(244,114,182,0.55)", tex: texMap.moon, pastTex: texMap.moon
-  }
+  { id: 'sun', isSun: true, name: "Солнце", type: "Жёлтый карлик", age: "4,60 млрд лет", desc: "Центральная звезда системы, удерживающая гравитацией все планеты.", hist: "Родилось из газопылевого облака, сжавшегося от ударной волны сверхновой.", fact: "Свет от Солнца летит до Земли 8 минут 20 секунд.", joke: "Единственный босс, вокруг которого реально вертится всё.", pastName: "Молодое Солнце (Т Тельца)", pastAge: "Только зажглось", pastDesc: "Буйная молодая звезда, испускающая мощнейшие вспышки и солнечный ветер.", pastHist: "Светило на 30% тусклее, но вращалось в 10 раз быстрее и сдувало лишний газ.", pastFact: "Вокруг молодого Солнца вращался плотный протопланетный диск из пыли.", pastJoke: "Гиперактивный подросток, разбрасывающий радиацию во все стороны.", diam: "1 392 700 км", temp: "+5 500 °C", year: "8 планет", orb: 0, r: 52, sp: 0, a: 0, color: "#fbbf24", glow: "rgba(255,160,20,0.85)", tex: texMap.sun, pastTex: texMap.youngSun },
+  { id: 'mercury', name: "Меркурий", type: "Земная группа", age: "4,50 млрд лет", desc: "Самая близкая к Солнцу планета с гигантским железным ядром.", hist: "В юности пережил столкновение с крупной протопланетой, сорвавшее почти всю его кору.", fact: "День на Меркурии длится вдвое дольше его года.", joke: "Живёт у батареи: днём +430 °C, ночью -180 °C.", pastName: "Прото-Меркурий", pastAge: "Эпоха бомбардировок", pastDesc: "Раскалённый шар из магмы, который был вдвое крупнее нынешнего.", pastHist: "Прямо сейчас в него врезается гигантский астероид, сдирая каменную мантию.", pastFact: "После удара у Меркурия осталось самое большое железное ядро среди планет.", pastJoke: "Ещё целый, но уже готовится к самому жёсткому редизайну в системе.", diam: "4 879 км", temp: "+167 °C", year: "88 сут • 0 спутн.", orb: 82, r: 11, sp: 0.022, a: 0.6, color: "#a8a29e", glow: "rgba(214,211,209,0.5)", tex: texMap.mercury, pastTex: texMap.lava },
+  { id: 'venus', name: "Венера", type: "Земная группа", age: "4,50 млрд лет", desc: "Самая горячая планета системы с облаками из серной кислоты.", hist: "Потеряла свои древние океаны из-за близости к Солнцу и парникового эффекта.", fact: "Вращается в обратную сторону — Солнце там встаёт на западе.", joke: "Сестра-близнец Земли, которая слишком увлеклась солярием.", pastName: "Юная Венера", pastAge: "До парникового ада", pastDesc: "Молодая остывающая планета с первичными океанами и паровой атмосферой.", pastHist: "В первые сотни миллионов лет на Венере вполне могла существовать жидкая вода.", pastFact: "Позже мощный удар раскрутил Венеру в обратную сторону, а вода испарилась.", pastJoke: "Пока ещё подаёт надежды как курорт, но скоро здесь закипят даже камни.", diam: "12 104 км", temp: "+464 °C", year: "225 сут • 0 спутн.", orb: 122, r: 16, sp: 0.016, a: 2.5, color: "#facc15", glow: "rgba(250,204,21,0.55)", tex: texMap.venus, pastTex: texMap.lava },
+  { id: 'earth', name: "Земля", type: "Земная группа", age: "4,54 млрд лет", desc: "Единственный известный мир с океанами воды и биосферой.", hist: "После столкновения с планетой Тейей обрела мощное магнитное поле и Луну.", fact: "71% поверхности Земли покрыт мировым океаном.", joke: "Близняшка Луны с бонусом в виде «тараканов», делающих сайты.", pastName: "Прото-Земля (Гадей)", pastAge: "Океан магмы", pastDesc: "Раскалённый лавовый шар без кислорода и континентов.", pastHist: "Рядом по орбите летит планета Тейя — через миг они столкнутся и создадут Луну.", pastFact: "Сутки на молодой Земле длились всего 6 часов — она крутилась как волчок.", pastJoke: "Никаких тараканов и людей — только сплошная лава и ожидание главного ДТП.", diam: "12 742 км", temp: "+15 °C", year: "365 сут • 1 спутн.", orb: 170, r: 18, sp: 0.012, a: 1.35, color: "#38bdf8", glow: "rgba(56,189,248,0.7)", tex: texMap.earth, pastTex: texMap.lava, hasMoon: true },
+  { id: 'mars', name: "Марс", type: "Земная группа", age: "4,50 млрд лет", desc: "Красная планета с ледяными шапками и гигантскими вулканами.", hist: "Потерял магнитное поле и атмосферу из-за быстрого остывания ядра.", fact: "Вулкан Олимп на Марсе в 2,5 раза выше Эвереста (21 км).", joke: "Младший брат, которому Юпитер не дал доесть кашу.", pastName: "Голубой Марс", pastAge: "Эпоха рек и морей", pastDesc: "Влажная планета с глубокими реками и целым океаном в северном полушарии.", pastHist: "В те времена у Марса ещё работало магнитное поле, защищавшее воду.", pastFact: "На древнем Марсе шли дожди, а по руслам текли полноводные реки.", pastJoke: "Был приличным курортом с морем, пока не забыл оплатить счёт за магнитное поле.", diam: "6 779 км", temp: "-63 °C", year: "687 сут • 2 спутн.", orb: 220, r: 15.5, sp: 0.0095, a: 4.4, color: "#f43f5e", glow: "rgba(244,63,94,0.65)", tex: texMap.mars, pastTex: texMap.wetMars },
+  { id: 'jupiter', name: "Юпитер", type: "Газовый гигант", age: "4,56 млрд лет", desc: "Крупнейшая планета системы, тяжелее всех остальных вместе взятых.", hist: "Первенец системы: его ядро быстро выросло и пропылесосило весь газ вокруг.", fact: "Большое Красное Пятно — ураган шириной больше Земли.", joke: "Главный авторитет: сам отожрался, Марса оставил голодным.", pastName: "Юпитер-мигрант", pastAge: "Великий поворот", pastDesc: "Гигантский газовый пылесос, сместившийся ближе к Солнцу.", pastHist: "Своей гравитацией он разогнал астероиды и не дал вырасти планете рядом.", pastFact: "Если бы не обратный манёвр Сатурна, Юпитер мог бы поглотить внутренние планеты.", pastJoke: "Ворвался в центр района, съел всю еду и устроил гравитационный беспредел.", diam: "139 820 км", temp: "-110 °C", year: "11,8 лет • 95 спутн.", orb: 295, r: 36, sp: 0.006, a: 1.75, color: "#fb923c", glow: "rgba(251,146,60,0.6)", tex: texMap.jupiter, pastTex: texMap.jupiter },
+  { id: 'saturn', name: "Сатурн", type: "Газовый гигант", age: "4,50 млрд лет", desc: "Газовый гигант с самой эффектной системой ледяных колец.", hist: "Разорвал гравитацией ледяной спутник Хризалиду 150 млн лет назад, создав кольца.", fact: "Плотность Сатурна меньше воды — он мог бы плавать в океане. (Тапни 3 раза по кольцам!)", joke: "Главный абьюзер-эстет: разбил свой спутник и носит как украшение.", pastName: "Голый Сатурн (без колец)", pastAge: "До разрушения Хризалиды", pastDesc: "Обычный жёлтый газовый гигант — в эту эпоху у него ещё не было колец!", pastHist: "Вокруг него мирно кружила ледяная луна Хризалида до пересечения предела Роша.", pastFact: "Кольца Сатурна моложе динозавров — в ранней системе их не существовало.", pastJoke: "Пока ходит без украшений и не подозревает, что скоро разорвёт свой спутник.", diam: "116 460 км", temp: "-140 °C", year: "29,4 года • 146 спутн.", orb: 375, r: 30, sp: 0.0045, a: 5.5, color: "#fde047", glow: "rgba(253,224,71,0.55)", tex: texMap.saturn, pastTex: texMap.saturn, hasRings: true },
+  { id: 'uranus', name: "Уран", type: "Ледяной гигант", age: "4,50 млрд лет", desc: "Ледяной гигант бирюзового цвета, вращающийся лёжа на боку.", hist: "Был вытолкнут на окраину и опрокинут ударом огромной ледяной протопланеты.", fact: "Каждый полюс Урана 42 года освещается Солнцем, а затем 42 года во тьме.", joke: "Решил, что вращаться стоя скучно, и катится лёжа на боку.", pastName: "Вертикальный Уран", pastAge: "До великого удара", pastDesc: "Ледяной гигант, который в молодости вращался абсолютно ровно.", pastHist: "Формировался ближе к Солнцу, пока гравитация не вышвырнула его наружу.", pastFact: "Скоро в него врежется тело вдвое тяжелее Земли и опрокинет ось на 98°.", pastJoke: "Ещё стоит ровно и порядочно, но космический подкат сбоку уже на подлёте.", diam: "50 724 км", temp: "-195 °C", year: "84 года • 28 спутн.", orb: 445, r: 22, sp: 0.0032, a: 3.3, color: "#22d3ee", glow: "rgba(34,211,238,0.55)", tex: texMap.uranus, pastTex: texMap.uranus },
+  { id: 'neptune', name: "Нептун", type: "Ледяной гигант", age: "4,50 млрд лет", desc: "Самая далёкая большая планета со сверхзвуковыми ветрами.", hist: "Мигрировал в пояс Койпера и силой захватил в плен карликовую планету Тритон.", fact: "Скорость ветров на Нептуне достигает 2100 км/ч.", joke: "Обиделся на выселение, похитил Тритон и устроил сквозняк.", pastName: "Ближний Нептун", pastAge: "До переезда на окраину", pastDesc: "Молодой ледяной гигант, живший ближе к Солнцу, чем Уран!", pastHist: "Позже Юпитер и Сатурн поменяли Нептун и Уран местами и вытолкнули в даль.", pastFact: "В ту эпоху спутник Тритон ещё был свободной планетой в поясе Койпера.", pastJoke: "Ещё не успел никого похитить и не знает, что его выселят на самый край.", diam: "49 244 км", temp: "-201 °C", year: "165 лет • 16 спутн.", orb: 505, r: 21, sp: 0.0024, a: 0.2, color: "#3b82f6", glow: "rgba(59,130,246,0.65)", tex: texMap.neptune, pastTex: texMap.neptune },
+  { id: 'pluto', name: "Плутон", type: "Карликовая планета", age: "4,50 млрд лет", desc: "Крупнейший мир пояса Койпера с гигантским ледяным сердцем.", hist: "76 лет считался 9-й планетой, пока в 2006 году его не перевели в карликовые.", fact: "Меньше Луны и кружится со спутником Хароном вокруг общей точки.", joke: "Официальный изгой: выгнали из клуба планет, но он нарисовал себе сердечко.", pastName: "Молодой Плутон", pastAge: "Наравне со всеми", pastDesc: "Один из тысяч ледяных зародышей в густом первичном поясе Койпера.", pastHist: "Миграция Нептуна вытолкнула Плутон на вытянутую наклонную орбиту.", pastFact: "В те времена никто ещё не делил планеты на «большие» и «карликовые».", pastJoke: "Пока не знает, что через 4,5 млрд лет его обидят астрономы на Земле.", diam: "2 376 км", temp: "-229 °C", year: "248 лет • 5 спутн.", orb: 560, r: 9.5, sp: 0.0018, a: 4.1, color: "#fbcfe8", glow: "rgba(244,114,182,0.55)", tex: texMap.moon, pastTex: texMap.moon }
 ];
-const stars = Array.from({length: 550}, () => ({
-  x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.25,
-  a: Math.random() * 0.75 + 0.2, p: Math.random() * 6.28, sparkle: Math.random() > 0.91,
-  c: ['#ffffff', '#bae6fd', '#fde047', '#fed7aa', '#e9d5ff', '#a5f3fc'][Math.floor(Math.random() * 6)]
-}));
 
-const milkyWay = Array.from({length: 450}, () => {
-  const u = (Math.random() - 0.5) * 1.8, spread = (Math.random() + Math.random() - 1) * 0.16;
-  return { u, v: spread, r: Math.random() * 1.3 + 0.2, a: Math.random() * 0.65 + 0.15, p: Math.random() * 6.28, c: ['#e0f2fe', '#f3e8ff', '#fef9c3', '#ffffff'][Math.floor(Math.random() * 4)] };
-});
-
-const asteroids = Array.from({length: 420}, (_, idx) => {
-  const isKuiper = idx > 160 && idx <= 260, isProto = idx > 260;
-  return {
-    isProto, orb: isProto ? (65 + Math.random() * 510) : (isKuiper ? (530 + Math.random() * 45) : (252 + (Math.random() - 0.5) * 20)),
-    a: Math.random() * 6.28, sp: (isKuiper ? 0.0016 : 0.007) + Math.random() * 0.003,
-    y: (Math.random() - 0.5) * (isProto ? 18 : (isKuiper ? 14 : 7)), s: Math.random() * 2.4 + 0.8,
-    rot: Math.random() * 6.28, rotSp: (Math.random() - 0.5) * 0.04,
-    shade: ['#94a3b8', '#cbd5e1', '#a8a29e', '#78716c'][Math.floor(Math.random() * 4)]
-  };
-});
-
+const stars = Array.from({length: 550}, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.25, a: Math.random() * 0.75 + 0.2, p: Math.random() * 6.28, sparkle: Math.random() > 0.91, c: ['#ffffff', '#bae6fd', '#fde047', '#fed7aa', '#e9d5ff', '#a5f3fc'][Math.floor(Math.random() * 6)] }));
+const milkyWay = Array.from({length: 450}, () => ({ u: (Math.random() - 0.5) * 1.8, v: (Math.random() + Math.random() - 1) * 0.16, r: Math.random() * 1.3 + 0.2, a: Math.random() * 0.65 + 0.15, p: Math.random() * 6.28, c: ['#e0f2fe', '#f3e8ff', '#fef9c3', '#ffffff'][Math.floor(Math.random() * 4)] }));
+const asteroids = Array.from({length: 420}, (_, idx) => { const isKuiper = idx > 160 && idx <= 260, isProto = idx > 260; return { isProto, orb: isProto ? (65 + Math.random() * 510) : (isKuiper ? (530 + Math.random() * 45) : (252 + (Math.random() - 0.5) * 20)), a: Math.random() * 6.28, sp: (isKuiper ? 0.0016 : 0.007) + Math.random() * 0.003, y: (Math.random() - 0.5) * (isProto ? 18 : (isKuiper ? 14 : 7)), s: Math.random() * 2.4 + 0.8, rot: Math.random() * 6.28, rotSp: (Math.random() - 0.5) * 0.04, shade: ['#94a3b8', '#cbd5e1', '#a8a29e', '#78716c'][Math.floor(Math.random() * 4)] }; });
 let drawnItems = [], dragX = null, dragY = null, downX = 0, downY = 0, moved = false, pinch = null, saturnTaps = 0, tapTimer = null, ringBurst = 0;
 const listEl = document.getElementById('planetList'), sideNav = document.getElementById('sideNav'), card = document.getElementById('info-card');
 document.getElementById('mobMenu').onclick = () => sideNav.classList.toggle('open');
 document.getElementById('closeCard').onclick = () => { card.style.display = 'none'; selectedId = null; renderList(); };
 document.getElementById('openStoryBtn').onclick = () => { document.getElementById('story-modal').style.display = 'flex'; sideNav.classList.remove('open'); };
 document.getElementById('closeStoryBtn').onclick = () => { document.getElementById('story-modal').style.display = 'none'; };
+
 document.getElementById('eraBtn').onclick = function() {
   isPast = !isPast;
   this.textContent = isPast ? '🔥 4,5 млрд лет назад' : '⏳ Эпоха: Настоящее';
@@ -478,16 +323,13 @@ const speeds = [1, 2.5, 0.3]; let sIdx = 0;
 document.getElementById('speedBtn').onclick = e => { sIdx = (sIdx + 1) % speeds.length; speedMult = speeds[sIdx]; e.target.textContent = speedMult + '× Скорость'; };
 document.getElementById('resetBtn').onclick = () => { tilt = 0.28; yaw = 0; roll = isMob ? -0.55 : -0.32; zoom = isMob ? 0.92 : 1.32; };
 selectBody(bodies.at(0), !isMob);
+
 function project(x, y, z) {
-  const x1 = x * Math.cos(yaw) - z * Math.sin(yaw);
-  const z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
-  const yr = y * Math.cos(tilt) - z1 * Math.sin(tilt);
-  const zr = y * Math.sin(tilt) + z1 * Math.cos(tilt);
+  const x1 = x * Math.cos(yaw) - z * Math.sin(yaw), z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
+  const yr = y * Math.cos(tilt) - z1 * Math.sin(tilt), zr = y * Math.sin(tilt) + z1 * Math.cos(tilt);
   const depth = (380 / zoom) + zr;
   if (depth < 45) return null;
-  const scale = 460 / depth;
-  const rx = x1 * Math.cos(roll) - yr * Math.sin(roll);
-  const ry = x1 * Math.sin(roll) + yr * Math.cos(roll);
+  const scale = 460 / depth, rx = x1 * Math.cos(roll) - yr * Math.sin(roll), ry = x1 * Math.sin(roll) + yr * Math.cos(roll);
   return { x: W * (isMob ? 0.48 : 0.44) + rx * scale, y: H * 0.50 + ry * scale, scale, depth };
 }
 
@@ -535,22 +377,13 @@ function handleTap(cx, cy) {
     if (Math.hypot(cx - it.x, cy - it.y) <= hitRadius) {
       selectBody(it.data, true);
       if (it.data.id === 'saturn' && !isPast) {
-        saturnTaps++;
-        clearTimeout(tapTimer);
-        tapTimer = setTimeout(() => { saturnTaps = 0; }, 1400);
-        if (saturnTaps >= 3) {
-          saturnTaps = 0;
-          ringBurst = 1.0;
-          const t = document.getElementById('toast');
-          t.classList.add('show');
-          setTimeout(() => t.classList.remove('show'), 3800);
-        }
+        saturnTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 1400);
+        if (saturnTaps >= 3) { saturnTaps = 0; ringBurst = 1.0; const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3800); }
       }
       return;
     }
   }
 }
-
 
 canvas.addEventListener('touchstart', e => {
   if (e.touches.length === 1) { const t0 = e.touches.item(0); downX = dragX = t0.clientX; downY = dragY = t0.clientY; moved = false; }
@@ -662,4 +495,3 @@ render();
 </script>
 </body>
 </html>
-
