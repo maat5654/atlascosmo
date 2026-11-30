@@ -180,24 +180,50 @@ const isMob = window.innerWidth <= 768;
 let W = 0, H = 0, tilt = 0.28, yaw = 0, roll = isMob ? -0.55 : -0.32, zoom = isMob ? 0.92 : 1.32;
 let paused = false, speedMult = 1, selectedId = 'sun', time = 0, isPast = false;
 
-let audioCtx = null, isPlaying = false;
+let audioCtx = null, isPlaying = false, chimeTimer = null;
 document.getElementById('musicBtn').onclick = function() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AC();
-    const master = audioCtx.createGain(); master.gain.value = 0.08; master.connect(audioCtx.destination);
-    [55, 82.41, 110, 164.81].forEach((freq, i) => {
-      const osc = audioCtx.createOscillator(), lfo = audioCtx.createOscillator(), lfoGain = audioCtx.createGain();
-      osc.type = i % 2 === 0 ? 'sine' : 'triangle'; osc.frequency.value = freq;
-      lfo.frequency.value = 0.07 + i * 0.03; lfoGain.gain.value = 1.8;
-      lfo.connect(lfoGain); lfoGain.connect(osc.frequency); osc.connect(master);
-      osc.start(); lfo.start();
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 320; // Срезает резкий гул, оставляя мягкое тепло
+    const master = audioCtx.createGain();
+    master.gain.value = 0.06;
+    filter.connect(master);
+    master.connect(audioCtx.destination);
+
+    // Мягкий глубокий аккорд (Ля минор)
+    [110, 164.81, 220].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      osc.connect(filter);
+      osc.start();
     });
+
+    // Редкие космические «звёздные» переливы
+    const notes = [329.63, 392.00, 440.00, 523.25, 659.25];
+    chimeTimer = setInterval(() => {
+      if (!isPlaying || audioCtx.state !== 'running') return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.025, now + 0.8);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 3.6);
+    }, 2600);
   }
   if (!isPlaying) { audioCtx.resume(); isPlaying = true; this.textContent = '🔊 Космос'; this.classList.add('playing'); }
   else { audioCtx.suspend(); isPlaying = false; this.textContent = '🔇 Звук'; this.classList.remove('playing'); }
 };
-function makeTex(type) {
+
   const off = document.createElement('canvas'); off.width = 256; off.height = 128;
   const o = off.getContext('2d');
   if (type === 'sun' || type === 'youngSun') {
@@ -504,16 +530,27 @@ function handleTap(cx, cy) {
   sideNav.classList.remove('open');
   for (let i = drawnItems.length - 1; i >= 0; i--) {
     const it = drawnItems[i];
-    if (!it.isAst && Math.hypot(cx - it.x, cy - it.y) <= it.r + 22) {
+    if (it.isAst) continue;
+    const hitRadius = it.data.id === 'saturn' ? (it.r * 2.2 + 15) : (it.r + 22);
+    if (Math.hypot(cx - it.x, cy - it.y) <= hitRadius) {
       selectBody(it.data, true);
       if (it.data.id === 'saturn' && !isPast) {
-        saturnTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 900);
-        if (saturnTaps >= 3) { saturnTaps = 0; ringBurst = 1.0; const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3800); }
+        saturnTaps++;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => { saturnTaps = 0; }, 1400);
+        if (saturnTaps >= 3) {
+          saturnTaps = 0;
+          ringBurst = 1.0;
+          const t = document.getElementById('toast');
+          t.classList.add('show');
+          setTimeout(() => t.classList.remove('show'), 3800);
+        }
       }
       return;
     }
   }
 }
+
 
 canvas.addEventListener('touchstart', e => {
   if (e.touches.length === 1) { const t0 = e.touches.item(0); downX = dragX = t0.clientX; downY = dragY = t0.clientY; moved = false; }
