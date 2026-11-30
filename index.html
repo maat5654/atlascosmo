@@ -322,7 +322,6 @@ const secretsData = {
   theia: { title: "💥 Свидетель Большого ДТП", hint: "Как открыть: нажми сверху на кнопку «⏳ Эпоха: Настоящее» (станет 4,5 млрд лет назад), найди Землю и нажми на оранжевую планету Тейю, которая летит прямо за ней.", story: "Рождение близнецов: за долю секунды до столкновения планета Тейя размером с Марс летит наперерез Прото-Земле. Удар подарит Земле магнитный щит, а из обломков родится Луна." },
   pluto: { title: "👑 Справедливость для Плутона", hint: "Как открыть: открой левое меню (☰), выбери в самом низу «Плутон» и нажми в его карточке розовую кнопку «👑 Вернуть статус 9-й планеты».", story: "Реванш изгоя: в 2006 году астрономы вычеркнули Плутон из списка больших планет, но для миллионов людей он навсегда остался 9-й планетой с огромным ледяным сердцем." }
 };
-
 const unlockedSecrets = new Set();
 function unlockSecret(key) {
   if (!secretsData[key] || unlockedSecrets.has(key)) return;
@@ -343,9 +342,9 @@ function renderAchievements() {
   });
 }
 renderAchievements();
+
 let drawnItems = [], dragX = null, dragY = null, downX = 0, downY = 0, moved = false, pinch = null;
 let saturnTaps = 0, jupTaps = 0, tapTimer = null, ringBurst = 0, jupBurst = 0, plutoBoost = 0, theiaCrash = 0;
-
 
 const listEl = document.getElementById('planetList'), sideNav = document.getElementById('sideNav'), card = document.getElementById('info-card');
 const guideModal = document.getElementById('guide-modal'), storyModal = document.getElementById('story-modal'), achModal = document.getElementById('ach-modal');
@@ -379,6 +378,7 @@ document.getElementById('eraBtn').onclick = function() {
   const cur = bodies.find(b => b.id === selectedId);
   if (cur) selectBody(cur, card.style.display === 'block');
 };
+
 function renderList(f = '') {
   listEl.innerHTML = '';
   bodies.filter(b => (isPast ? b.pastName : b.name).toLowerCase().includes(f.toLowerCase())).forEach(b => {
@@ -439,12 +439,11 @@ function drawSphere(it) {
   const ringAngle = roll - 0.12 + ringBurst * 0.35;
   const rt = Math.max(0.22, Math.sin(tilt) * 0.86);
 
-  // Реалистичные разделённые пояса колец Сатурна с тёмным зазором (щелью Кассини) между 1.76 и 1.88
   const rings = Array.of(
-    { rx: 1.32 * boost, w: 0.09, col: 'rgba(180, 155, 110, 0.28)' }, // Внутреннее тусклое кольцо C
-    { rx: 1.58 * boost, w: 0.24, col: ringBurst > 0 ? 'rgba(255, 255, 255, 0.92)' : 'rgba(253, 230, 138, 0.85)' }, // Яркое плотное кольцо B
-    { rx: 1.74 * boost, w: 0.05, col: 'rgba(217, 175, 95, 0.55)' }, // Внешний край кольца B перед щелью Кассини
-    { rx: 1.98 * boost, w: 0.14, col: ringBurst > 0 ? 'rgba(186, 230, 253, 0.88)' : 'rgba(226, 205, 155, 0.62)' } // Внешнее кольцо A за щелью Кассини
+    { rx: 1.32 * boost, w: 0.09, col: 'rgba(180, 155, 110, 0.28)' },
+    { rx: 1.58 * boost, w: 0.24, col: ringBurst > 0 ? 'rgba(255, 255, 255, 0.92)' : 'rgba(253, 230, 138, 0.85)' },
+    { rx: 1.74 * boost, w: 0.05, col: 'rgba(217, 175, 95, 0.55)' },
+    { rx: 1.98 * boost, w: 0.14, col: ringBurst > 0 ? 'rgba(186, 230, 253, 0.88)' : 'rgba(226, 205, 155, 0.62)' }
   );
 
   const drawRingHalf = (isFront) => {
@@ -467,7 +466,7 @@ function drawSphere(it) {
     ctx.restore();
   };
 
-  if (showRings) drawRingHalf(false); // Задняя половина колец рисуется ДО планеты
+  if (showRings) drawRingHalf(false);
 
   const extraGlow = (data.id === 'jupiter' && jupBurst > 0) ? jupBurst : ((data.id === 'pluto' && plutoBoost > 0) ? plutoBoost : 0);
   const atmo = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * (1.45 + extraGlow * 0.7));
@@ -486,8 +485,9 @@ function drawSphere(it) {
   }
   ctx.restore();
 
-  if (showRings) drawRingHalf(true); // Передняя половина колец перекрывает планету спереди
+  if (showRings) drawRingHalf(true);
 }
+
 function handleTap(cx, cy) {
   sideNav.classList.remove('open');
   let best = null, bestScore = Infinity, bestDist = 0;
@@ -508,22 +508,20 @@ function handleTap(cx, cy) {
       setTimeout(() => selectBody(best.data, true), 1100);
       return;
     }
-    // Если нажали именно на кольца Сатурна (дальше радиуса самой планеты) — плашку не открываем!
     if (best.data.id === 'saturn' && !isPast && bestDist > best.r + 4) {
       saturnTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 1400);
-      ringBurst = Math.max(ringBurst, 0.25); // Лёгкая вспышка колец при каждом тапе
+      ringBurst = Math.max(ringBurst, 0.25);
       if (saturnTaps >= 3) { saturnTaps = 0; ringBurst = 1.0; card.style.display = 'none'; unlockSecret('saturn'); }
       return;
     }
     selectBody(best.data, true);
     if (best.data.id === 'jupiter') {
       jupTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { jupTaps = 0; }, 1400);
-      if (jupTaps === 2) card.style.display = 'none'; // Прячем плашку перед 3-м тапом
+      if (jupTaps === 2) card.style.display = 'none';
       if (jupTaps >= 3) { jupTaps = 0; jupBurst = 1.0; card.style.display = 'none'; unlockSecret('jupiter'); }
     }
   }
 }
-
 
 canvas.addEventListener('touchstart', e => {
   if (e.touches.length === 1) { const t0 = e.touches.item(0); downX = dragX = t0.clientX; downY = dragY = t0.clientY; moved = false; }
@@ -552,7 +550,6 @@ canvas.addEventListener('mousemove', e => {
 });
 canvas.addEventListener('mouseup', e => { if (!moved && dragX !== null) handleTap(e.clientX, e.clientY); dragX = dragY = null; });
 canvas.addEventListener('wheel', e => { zoom = Math.max(0.55, Math.min(2.4, zoom - e.deltaY * 0.001)); }, { passive: true });
-
 function render() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth; H = window.innerHeight;
@@ -629,7 +626,9 @@ function render() {
             }
           }
         }
-);
+      }
+    }
+  });
 
   asteroids.forEach(a => {
     if (a.isProto && !isPast) return;
@@ -651,4 +650,3 @@ render();
 </script>
 </body>
 </html>
-
