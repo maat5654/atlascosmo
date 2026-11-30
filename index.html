@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COSMOS 3D — Интерактивный атлас Солнечной системы</title>
+<title>COSMOS 3D — Машина времени Солнечной системы</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -13,95 +13,132 @@
   }
   canvas { display: block; width: 100vw; height: 100vh; }
   .glass {
-    background: rgba(12, 19, 48, 0.72);
+    background: rgba(12, 19, 48, 0.76);
     border: 1px solid rgba(139, 168, 255, 0.35);
     backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
   }
-  .mob-toggle {
-    display: none; position: fixed; top: 16px; left: 16px; width: 46px; height: 46px;
-    border-radius: 50%; z-index: 45; align-items: center; justify-content: center;
-    flex-direction: column; gap: 5px; cursor: pointer;
+  .top-controls {
+    position: fixed; top: 14px; left: 14px; right: 14px; display: flex; gap: 8px; z-index: 45; flex-wrap: wrap; pointer-events: none;
   }
-  .mob-toggle span { width: 18px; height: 2px; background: #fff; border-radius: 2px; }
-
+  .top-controls > * { pointer-events: auto; }
+  .mob-toggle {
+    display: none; width: 42px; height: 42px; border-radius: 50%;
+    align-items: center; justify-content: center; flex-direction: column; gap: 4px; cursor: pointer; flex-shrink: 0;
+  }
+  .mob-toggle span { width: 17px; height: 2px; background: #fff; border-radius: 2px; }
+  .pill-btn {
+    height: 42px; padding: 0 14px; border-radius: 50px; color: #e0e7ff;
+    font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.25s;
+  }
+  .pill-btn.active-amber { border-color: #f97316; background: rgba(234, 88, 12, 0.35); color: #fed7aa; box-shadow: 0 0 20px rgba(234, 88, 12, 0.35); }
+  .pill-btn.playing { border-color: #38bdf8; background: rgba(56, 189, 248, 0.25); color: #fff; }
   .side-nav {
-    position: fixed; top: 20px; left: 20px; bottom: 78px; width: 260px;
-    border-radius: 24px; padding: 20px 14px; z-index: 40;
+    position: fixed; top: 68px; left: 16px; bottom: 76px; width: 265px;
+    border-radius: 24px; padding: 18px 14px; z-index: 40;
     display: flex; flex-direction: column; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 14px; border-bottom: 1px solid rgba(255,255,255,0.12); }
-  .brand-dot { width: 11px; height: 11px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 14px #fbbf24; }
-  .brand span { font-size: 13.5px; font-weight: 800; letter-spacing: 1.6px; color: #e0e7ff; }
+  .brand { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 12px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .brand-left { display: flex; align-items: center; gap: 9px; }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 12px #fbbf24; }
+  .brand span { font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: #e0e7ff; }
+  .story-open-btn {
+    margin-top: 10px; width: 100%; padding: 10px 12px; border-radius: 13px;
+    background: linear-gradient(135deg, rgba(99,102,241,0.35), rgba(168,85,247,0.35));
+    border: 1px solid rgba(165, 180, 252, 0.5); color: #fff; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between;
+  }
   .search-box {
-    margin: 12px 0; padding: 10px 12px; border-radius: 12px;
+    margin: 10px 0; padding: 9px 12px; border-radius: 12px;
     background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
     color: #fff; font-size: 13px; outline: none; width: 100%;
   }
   .planet-list { flex: 1; overflow-y: auto; padding-right: 4px; }
   .p-item {
-    display: flex; align-items: center; gap: 12px; padding: 10px 11px;
-    border-radius: 13px; margin-bottom: 6px; cursor: pointer; border: 1px solid transparent; transition: 0.2s;
+    display: flex; align-items: center; gap: 11px; padding: 9px 10px;
+    border-radius: 13px; margin-bottom: 5px; cursor: pointer; border: 1px solid transparent; transition: 0.2s;
   }
   .p-item:hover { background: rgba(255,255,255,0.06); }
   .p-item.active { background: rgba(99, 102, 241, 0.3); border-color: rgba(129, 140, 248, 0.6); }
-  .dot { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 10px currentColor; }
-  .p-item b { display: block; font-size: 14px; color: #fff; }
-  .p-item span { font-size: 11px; color: #94a3b8; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 10px currentColor; }
+  .p-item b { display: block; font-size: 13.5px; color: #fff; }
+  .p-item span { font-size: 10.5px; color: #94a3b8; }
   #info-card {
-    position: fixed; top: 20px; right: 20px; width: 330px; padding: 20px;
+    position: fixed; top: 68px; right: 16px; width: 340px; padding: 20px;
     border-radius: 26px; z-index: 35; animation: popIn 0.25s ease;
-    max-height: calc(100vh - 100px); overflow-y: auto;
+    max-height: calc(100vh - 145px); overflow-y: auto;
   }
   @keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
   .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .card-head h3 { font-size: 21px; font-weight: 700; color: #fff; }
+  .card-head h3 { font-size: 20px; font-weight: 700; color: #fff; }
   .close-btn { background: none; border: none; color: #94a3b8; font-size: 24px; line-height: 1; cursor: pointer; padding: 0 4px; }
-  .badge { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; padding: 3px 9px; border-radius: 6px; background: rgba(99, 102, 241, 0.35); color: #c7d2fe; margin-bottom: 10px; }
-  .desc { font-size: 12.5px; line-height: 1.45; color: #e2e8f0; margin-bottom: 10px; }
-  .fact-box {
-    background: rgba(99, 102, 241, 0.18); border-left: 3px solid #818cf8;
-    padding: 8px 11px; border-radius: 0 11px 11px 0; font-size: 11.8px;
-    line-height: 1.4; color: #c7d2fe; margin-bottom: 10px;
-  }
+  .badge { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; padding: 3px 9px; border-radius: 6px; background: rgba(99, 102, 241, 0.35); color: #c7d2fe; margin-bottom: 9px; }
+  .badge.past { background: rgba(234, 88, 12, 0.4); color: #fed7aa; }
+  .desc { font-size: 12.5px; line-height: 1.45; color: #e2e8f0; margin-bottom: 9px; }
   .hist-box {
     background: rgba(56, 189, 248, 0.13); border-left: 3px solid #38bdf8;
     padding: 8px 11px; border-radius: 0 11px 11px 0; font-size: 11.8px;
-    line-height: 1.4; color: #e0f2fe; margin-bottom: 10px;
+    line-height: 1.42; color: #e0f2fe; margin-bottom: 8px;
+  }
+  .fact-box {
+    background: rgba(99, 102, 241, 0.18); border-left: 3px solid #818cf8;
+    padding: 8px 11px; border-radius: 0 11px 11px 0; font-size: 11.8px;
+    line-height: 1.4; color: #c7d2fe; margin-bottom: 8px;
+  }
+  .joke-box {
+    background: rgba(250, 204, 21, 0.14); border-left: 3px solid #fbbf24;
+    padding: 8px 11px; border-radius: 0 11px 11px 0; font-size: 11.8px;
+    line-height: 1.4; color: #fef08a; margin-bottom: 10px;
   }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
   .stat span { display: block; font-size: 10px; color: #94a3b8; }
   .stat b { font-size: 12.5px; color: #fff; }
+  #story-modal {
+    display: none; position: fixed; inset: 0; background: rgba(2, 4, 15, 0.78);
+    backdrop-filter: blur(12px); z-index: 60; align-items: center; justify-content: center; padding: 16px;
+  }
+  .story-content {
+    width: 100%; max-width: 540px; max-height: 82vh; overflow-y: auto;
+    border-radius: 26px; padding: 24px; position: relative;
+  }
+  .story-content h2 { font-size: 20px; margin-bottom: 14px; color: #fff; }
+  .era-step { border-left: 2px solid #818cf8; padding-left: 14px; margin-bottom: 14px; }
+  .era-step b { display: block; font-size: 12px; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px; }
+  .era-step p { font-size: 13px; line-height: 1.48; color: #e2e8f0; }
   #toast {
-    position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-20px);
     background: rgba(250, 204, 21, 0.22); border: 1px solid rgba(253, 224, 71, 0.65);
-    backdrop-filter: blur(14px); color: #fef08a; padding: 10px 18px; border-radius: 50px;
-    font-size: 12.5px; font-weight: 600; z-index: 50; opacity: 0; pointer-events: none;
+    backdrop-filter: blur(14px); color: #fef08a; padding: 9px 16px; border-radius: 50px;
+    font-size: 12px; font-weight: 600; z-index: 50; opacity: 0; pointer-events: none;
     transition: all 0.35s ease; text-align: center; max-width: 90vw;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .bottom-bar {
-    position: fixed; bottom: 18px; left: 18px; right: 18px;
+    position: fixed; bottom: 16px; left: 16px; right: 16px;
     display: flex; justify-content: space-between; align-items: center; z-index: 30; pointer-events: none;
   }
-  .btn-row { display: flex; gap: 9px; pointer-events: auto; }
-  .btn { padding: 10px 16px; border-radius: 50px; color: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-  .btn:hover { background: rgba(65, 85, 165, 0.7); }
-  .hint { padding: 9px 16px; border-radius: 50px; font-size: 12px; color: #cbd5e1; }
+  .btn-row { display: flex; gap: 8px; pointer-events: auto; }
+  .btn { padding: 9px 15px; border-radius: 50px; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .hint { padding: 9px 15px; border-radius: 50px; font-size: 12px; color: #cbd5e1; }
   @media (max-width: 768px) {
     .mob-toggle { display: flex; }
-    .side-nav { top: 0; left: 0; bottom: 0; width: 265px; border-radius: 0 24px 24px 0; padding-top: 74px; transform: translateX(-105%); }
+    .side-nav { top: 0; left: 0; bottom: 0; width: 270px; border-radius: 0 24px 24px 0; padding-top: 68px; transform: translateX(-105%); }
     .side-nav.open { transform: translateX(0); }
-    #info-card { display: none; top: auto; bottom: 72px; left: 14px; right: 14px; width: auto; padding: 15px; max-height: 52vh; }
+    #info-card { display: none; top: auto; bottom: 68px; left: 12px; right: 12px; width: auto; padding: 15px; max-height: 52vh; }
     .hint { display: none; }
   }
 </style>
 </head>
 <body>
 <div id="toast">✨ Предел Роша: ледяные кольца Сатурна вошли в резонанс!</div>
-<button class="mob-toggle glass" id="mobMenu"><span></span><span></span><span></span></button>
+<div class="top-controls">
+  <button class="mob-toggle glass" id="mobMenu"><span></span><span></span><span></span></button>
+  <button class="pill-btn glass" id="eraBtn">⏳ Эпоха: Настоящее</button>
+  <button class="pill-btn glass" id="musicBtn">🔇 Звук</button>
+</div>
 <aside class="side-nav glass" id="sideNav">
-  <div class="brand"><div class="brand-dot"></div><span>COSMOS ATLAS</span></div>
+  <div class="brand"><div class="brand-left"><div class="brand-dot"></div><span>COSMOS ATLAS</span></div></div>
+  <button class="story-open-btn" id="openStoryBtn"><span>📖 История нашей системы</span><span>→</span></button>
   <input type="text" class="search-box" id="searchInput" placeholder="Поиск объекта...">
   <div class="planet-list" id="planetList"></div>
 </aside>
@@ -111,13 +148,23 @@
   <p class="desc" id="c-desc"></p>
   <div class="hist-box" id="c-hist"></div>
   <div class="fact-box" id="c-fact"></div>
+  <div class="joke-box" id="c-joke"></div>
   <div class="stats">
-    <div class="stat"><span>Возраст</span><b id="c-age"></b></div>
+    <div class="stat"><span>Возраст / Статус</span><b id="c-age"></b></div>
     <div class="stat"><span>Диаметр</span><b id="c-diam"></b></div>
     <div class="stat"><span>Температура</span><b id="c-temp"></b></div>
     <div class="stat"><span>Период / Спутники</span><b id="c-year"></b></div>
   </div>
 </section>
+<div id="story-modal">
+  <div class="story-content glass">
+    <div class="card-head"><h2>📖 Как родилась Солнечная система</h2><button class="close-btn" id="closeStoryBtn">×</button></div>
+    <div class="era-step"><b>1. Взрыв сверхновой (4,6 млрд лет назад)</b><p>Ударная волна от погибшей соседней звезды сжала гигантское облако водорода и космической пыли. Облако начало вращаться, сплющилось в диск, а в его раскалённом центре зажглось молодое Солнце.</p></div>
+    <div class="era-step"><b>2. Эпоха космического бильярда (4,55 млрд лет назад)</b><p>Пылинки слипались в валуны, а валуны — в десятки раскалённых протопланет. Они постоянно сталкивались друг с другом: так Меркурий потерял свою кору, Уран завалился на бок, а Земля после удара планеты Тейи обрела Луну.</p></div>
+    <div class="era-step"><b>3. Великий переезд гигантов (4,1 млрд лет назад)</b><p>Юпитер и Сатурн сместились со своих орбит и устроили гравитационный погром: выбросили Уран и Нептун на окраину, разбросали кометы по всей системе и оставили Марс без строительного материала.</p></div>
+    <div class="era-step"><b>4. Наше время (спокойствие и кольца)</b><p>Хаос утих, орбиты стабилизировались, на Земле зародилась жизнь, а 100–200 млн лет назад Сатурн разорвал свой ледяной спутник Хризалиду и украсил себя знаменитыми кольцами.</p></div>
+  </div>
+</div>
 <div class="bottom-bar">
   <div class="btn-row">
     <button class="btn glass" id="pauseBtn">⏸ Пауза</button>
@@ -131,145 +178,280 @@
 const canvas = document.getElementById('cosmos'), ctx = canvas.getContext('2d');
 const isMob = window.innerWidth <= 768;
 let W = 0, H = 0, tilt = 0.28, yaw = 0, roll = isMob ? -0.55 : -0.32, zoom = isMob ? 0.92 : 1.32;
-let paused = false, speedMult = 1, selectedId = 'sun', time = 0;
+let paused = false, speedMult = 1, selectedId = 'sun', time = 0, isPast = false;
 
+let audioCtx = null, isPlaying = false;
+document.getElementById('musicBtn').onclick = function() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    const master = audioCtx.createGain(); master.gain.value = 0.08; master.connect(audioCtx.destination);
+    [55, 82.41, 110, 164.81].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator(), lfo = audioCtx.createOscillator(), lfoGain = audioCtx.createGain();
+      osc.type = i % 2 === 0 ? 'sine' : 'triangle'; osc.frequency.value = freq;
+      lfo.frequency.value = 0.07 + i * 0.03; lfoGain.gain.value = 1.8;
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency); osc.connect(master);
+      osc.start(); lfo.start();
+    });
+  }
+  if (!isPlaying) { audioCtx.resume(); isPlaying = true; this.textContent = '🔊 Космос'; this.classList.add('playing'); }
+  else { audioCtx.suspend(); isPlaying = false; this.textContent = '🔇 Звук'; this.classList.remove('playing'); }
+};
 function makeTex(type) {
   const off = document.createElement('canvas'); off.width = 256; off.height = 128;
   const o = off.getContext('2d');
-  if (type === 'sun') {
+  if (type === 'sun' || type === 'youngSun') {
     const g = o.createLinearGradient(0, 0, 256, 128);
-    g.addColorStop(0, '#ff9900'); g.addColorStop(0.5, '#ffcc00'); g.addColorStop(1, '#ff6600');
+    g.addColorStop(0, type === 'youngSun' ? '#dc2626' : '#ff9900');
+    g.addColorStop(0.5, type === 'youngSun' ? '#fb923c' : '#ffcc00');
+    g.addColorStop(1, '#ff6600');
     o.fillStyle = g; o.fillRect(0, 0, 256, 128);
     for (let i = 0; i < 400; i++) {
-      o.fillStyle = Math.random() > 0.4 ? 'rgba(255,255,200,0.35)' : 'rgba(200,40,0,0.3)';
+      o.fillStyle = Math.random() > 0.4 ? 'rgba(255,255,200,0.35)' : 'rgba(180,20,0,0.35)';
       o.beginPath(); o.arc(Math.random() * 256, Math.random() * 128, Math.random() * 7 + 1, 0, Math.PI * 2); o.fill();
     }
+  } else if (type === 'lava') {
+    o.fillStyle = '#450a0a'; o.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 120; i++) {
+      o.fillStyle = Math.random() > 0.4 ? '#f97316' : '#facc15';
+      o.beginPath(); o.ellipse(Math.random() * 256, Math.random() * 128, Math.random() * 18 + 3, Math.random() * 5 + 1.5, Math.random(), 0, 6.28); o.fill();
+    }
+  } else if (type === 'wetMars') {
+    o.fillStyle = '#c2410c'; o.fillRect(0, 0, 256, 128); o.fillStyle = '#0284c7';
+    for (let i = 0; i < 16; i++) { o.beginPath(); o.ellipse(Math.random() * 256, 25 + Math.random() * 75, Math.random() * 25 + 8, Math.random() * 14 + 5, 0, 0, 6.28); o.fill(); }
   } else if (type === 'mercury' || type === 'moon') {
     o.fillStyle = type === 'mercury' ? '#8c867e' : '#cbd5e1'; o.fillRect(0, 0, 256, 128);
-    for (let i = 0; i < 140; i++) {
-      o.fillStyle = 'rgba(50,46,42,0.42)';
-      o.beginPath(); o.arc(Math.random() * 256, Math.random() * 128, Math.random() * 6 + 1, 0, Math.PI * 2); o.fill();
-      o.strokeStyle = 'rgba(255,255,255,0.25)'; o.lineWidth = 0.7; o.stroke();
-    }
+    for (let i = 0; i < 140; i++) { o.fillStyle = 'rgba(50,46,42,0.42)'; o.beginPath(); o.arc(Math.random() * 256, Math.random() * 128, Math.random() * 6 + 1, 0, Math.PI * 2); o.fill(); }
   } else if (type === 'venus') {
-    const g = o.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0, '#eab308'); g.addColorStop(0.5, '#fde047'); g.addColorStop(1, '#ca8a04');
-    o.fillStyle = g; o.fillRect(0, 0, 256, 128);
-    for (let i = 0; i < 38; i++) {
-      o.fillStyle = 'rgba(255,250,210,0.28)';
-      o.beginPath(); o.ellipse(Math.random() * 256, Math.random() * 128, 45, 7, 0, 0, Math.PI * 2); o.fill();
-    }
+    o.fillStyle = '#eab308'; o.fillRect(0, 0, 256, 128);
   } else if (type === 'earth') {
-    o.fillStyle = '#1d4ed8'; o.fillRect(0, 0, 256, 128);
-    o.fillStyle = '#16a34a';
-    for (let i = 0; i < 28; i++) {
-      o.beginPath(); o.ellipse(Math.random() * 256, 20 + Math.random() * 88, Math.random() * 26 + 8, Math.random() * 16 + 6, Math.random(), 0, Math.PI * 2); o.fill();
-    }
+    o.fillStyle = '#1d4ed8'; o.fillRect(0, 0, 256, 128); o.fillStyle = '#16a34a';
+    for (let i = 0; i < 28; i++) { o.beginPath(); o.ellipse(Math.random() * 256, 20 + Math.random() * 88, Math.random() * 26 + 8, Math.random() * 16 + 6, Math.random(), 0, Math.PI * 2); o.fill(); }
     o.fillStyle = 'rgba(255,255,255,0.58)';
-    for (let i = 0; i < 55; i++) {
-      o.beginPath(); o.ellipse(Math.random() * 256, Math.random() * 128, Math.random() * 32 + 8, 3.5, 0.1, 0, Math.PI * 2); o.fill();
-    }
-  }
-  else if (type === 'mars') {
-    o.fillStyle = '#dc2626'; o.fillRect(0, 0, 256, 128);
-    for (let i = 0; i < 80; i++) {
-      o.fillStyle = Math.random() > 0.5 ? 'rgba(127,29,29,0.45)' : 'rgba(251,146,60,0.35)';
-      o.beginPath(); o.ellipse(Math.random() * 256, Math.random() * 128, Math.random() * 18 + 4, Math.random() * 9 + 3, 0, 0, Math.PI * 2); o.fill();
-    }
-    o.fillStyle = 'rgba(255,255,255,0.88)'; o.fillRect(0, 0, 256, 9); o.fillRect(0, 120, 256, 8);
+    for (let i = 0; i < 55; i++) { o.beginPath(); o.ellipse(Math.random() * 256, Math.random() * 128, Math.random() * 32 + 8, 3.5, 0.1, 0, Math.PI * 2); o.fill(); }
+  } else if (type === 'mars') {
+    o.fillStyle = '#dc2626'; o.fillRect(0, 0, 256, 128); o.fillStyle = 'rgba(255,255,255,0.88)'; o.fillRect(0, 0, 256, 9); o.fillRect(0, 120, 256, 8);
   } else if (type === 'jupiter') {
-    const bands = ['#9a3412', '#fed7aa', '#c2410c', '#fff7ed', '#7c2d12', '#fdba74', '#9a3412', '#ffedd5', '#b45309'];
-    const bh = 128 / bands.length;
-    bands.forEach((col, idx) => { o.fillStyle = col; o.fillRect(0, idx * bh, 256, bh + 1); });
+    const bands = ['#9a3412', '#fed7aa', '#c2410c', '#fff7ed', '#7c2d12', '#fdba74', '#9a3412'];
+    bands.forEach((col, idx) => { o.fillStyle = col; o.fillRect(0, idx * (128 / bands.length), 256, (128 / bands.length) + 1); });
     o.fillStyle = '#dc2626'; o.beginPath(); o.ellipse(140, 82, 18, 10, 0, 0, Math.PI * 2); o.fill();
-    o.strokeStyle = '#ffedd5'; o.lineWidth = 2; o.stroke();
   } else if (type === 'saturn') {
-    const bands = ['#a16207', '#fef08a', '#ca8a04', '#fef9c3', '#854d0e', '#fde047'];
-    const bh = 128 / bands.length;
-    bands.forEach((col, idx) => { o.fillStyle = col; o.fillRect(0, idx * bh, 256, bh + 1); });
+    const bands = ['#a16207', '#fef08a', '#ca8a04', '#fef9c3', '#854d0e'];
+    bands.forEach((col, idx) => { o.fillStyle = col; o.fillRect(0, idx * (128 / bands.length), 256, (128 / bands.length) + 1); });
   } else if (type === 'uranus') {
-    const g = o.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0, '#0891b2'); g.addColorStop(0.5, '#67e8f9'); g.addColorStop(1, '#0e7490');
-    o.fillStyle = g; o.fillRect(0, 0, 256, 128);
+    o.fillStyle = '#22d3ee'; o.fillRect(0, 0, 256, 128);
   } else {
-    const g = o.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0, '#1e3a8a'); g.addColorStop(0.5, '#3b82f6'); g.addColorStop(1, '#172554');
-    o.fillStyle = g; o.fillRect(0, 0, 256, 128);
-    o.fillStyle = 'rgba(147, 197, 253, 0.45)';
-    for (let i = 0; i < 18; i++) { o.fillRect(Math.random() * 256, Math.random() * 128, 35, 3); }
+    o.fillStyle = '#2563eb'; o.fillRect(0, 0, 256, 128);
   }
   return off;
 }
-const moonTex = makeTex('moon');
+const texMap = { sun: makeTex('sun'), youngSun: makeTex('youngSun'), lava: makeTex('lava'), wetMars: makeTex('wetMars'), mercury: makeTex('mercury'), venus: makeTex('venus'), earth: makeTex('earth'), mars: makeTex('mars'), jupiter: makeTex('jupiter'), saturn: makeTex('saturn'), uranus: makeTex('uranus'), neptune: makeTex('neptune'), moon: makeTex('moon') };
 const bodies = [
-  { id: 'sun', isSun: true, name: "Солнце", type: "Жёлтый карлик (G2V)", age: "4,60 млрд лет", desc: "Центральная звезда системы, удерживающая гравитацией все планеты.", hist: "Родилось из гигантского газопылевого облака, которое сжалось под действием гравитации и зажгло термоядерную реакцию.", fact: "Свет от Солнца летит до Земли 8 минут 20 секунд.", diam: "1 392 700 км", temp: "+5 500 °C", year: "8 планет", orb: 0, r: 52, sp: 0, a: 0, color: "#fbbf24", glow: "rgba(255,160,20,0.85)", tex: makeTex('sun') },
-  { id: 'mercury', name: "Меркурий", type: "Земная группа", age: "4,50 млрд лет", desc: "Самая близкая к Солнцу планета с резкими перепадами температур.", hist: "Сформировался из тяжёлых металлов у края протопланетного диска; мощный удар в юности сорвал почти всю его мантию.", fact: "День на Меркурии длится дольше его года.", diam: "4 879 км", temp: "+167 °C", year: "88 сут • 0 спутн.", orb: 82, r: 11, sp: 0.022, a: 0.6, color: "#a8a29e", glow: "rgba(214,211,209,0.5)", tex: makeTex('mercury') },
-  { id: 'venus', name: "Венера", type: "Земная группа", age: "4,50 млрд лет", desc: "Самая горячая планета с плотной атмосферой из углекислого газа.", hist: "Возникла из каменных обломков почти такого же размера, как Земля, но потеряла воду из-за близости к Солнцу.", fact: "Вращается вокруг своей оси в обратную сторону.", diam: "12 104 км", temp: "+464 °C", year: "225 сут • 0 спутн.", orb: 122, r: 16, sp: 0.016, a: 2.5, color: "#facc15", glow: "rgba(250,204,21,0.55)", tex: makeTex('venus') },
-  { id: 'earth', name: "Земля", type: "Земная группа", age: "4,54 млрд лет", desc: "Единственная известная планета с океанами жидкой воды и жизнью.", hist: "Собралась из космической пыли и астероидов, а после столкновения с протопланетой Тейей обрела Луну и наклон оси.", fact: "71% поверхности Земли покрыт мировым океаном.", diam: "12 742 км", temp: "+15 °C", year: "365 сут • 1 спутн.", orb: 170, r: 18, sp: 0.012, a: 1.35, color: "#38bdf8", glow: "rgba(56,189,248,0.7)", tex: makeTex('earth'), hasMoon: true },
-  { id: 'mars', name: "Марс", type: "Земная группа", age: "4,50 млрд лет", desc: "Красная планета с ледяными шапками и гигантскими каньонами.", hist: "Сформировался за пару миллионов лет, но из-за гравитации Юпитера ему не хватило строительного материала вырасти крупнее.", fact: "Вулкан Олимп на Марсе — высочайший в Солнечной системе (21 км).", diam: "6 779 км", temp: "-63 °C", year: "687 сут • 2 спутн.", orb: 220, r: 15.5, sp: 0.0095, a: 4.4, color: "#f43f5e", glow: "rgba(244,63,94,0.65)", tex: makeTex('mars') },
-  { id: 'ceres', name: "Церера", type: "Карликовая планета", age: "4,57 млрд лет", desc: "Крупнейший объект в главном поясе астероидов между Марсом и Юпитером.", hist: "Зародыш планеты, которому мощная гравитация Юпитера не позволила объединиться с соседними астероидами.", fact: "В кратере Оккатор на Церере находятся яркие соляные отложения.", diam: "946 км", temp: "-105 °C", year: "4,6 года • 0 спутн.", orb: 252, r: 8, sp: 0.0075, a: 2.1, color: "#cbd5e1", glow: "rgba(203,213,225,0.45)", tex: makeTex('mercury') },  { id: 'jupiter', name: "Юпитер", type: "Газовый гигант", age: "4,56 млрд лет", desc: "Крупнейшая планета системы. На переднем плане перекрывает орбиты.", hist: "Первая планета, родившаяся в системе: её ядро быстро набрало массу и притянуло огромные запасы водорода и гелия.", fact: "Большое Красное Пятно — шторм больше размеров Земли.", diam: "139 820 км", temp: "-110 °C", year: "11,8 лет • 95 спутн.", orb: 300, r: 36, sp: 0.006, a: 1.75, color: "#fb923c", glow: "rgba(251,146,60,0.6)", tex: makeTex('jupiter') },
-  { id: 'saturn', name: "Сатурн", type: "Газовый гигант", age: "4,50 млрд лет", desc: "Украшен яркой системой колец из миллиардов частиц льда.", hist: "Сформировался вслед за Юпитером из газа и льда, а свои знаменитые кольца получил позже — из разрушенного ледяного спутника Хризалиды.", fact: "Плотность Сатурна меньше воды — он мог бы плавать в океане.", diam: "116 460 км", temp: "-140 °C", year: "29,4 года • 146 спутн.", orb: 380, r: 30, sp: 0.0045, a: 5.5, color: "#fde047", glow: "rgba(253,224,71,0.55)", tex: makeTex('saturn'), hasRings: true },
-  { id: 'uranus', name: "Уран", type: "Ледяной гигант", age: "4,50 млрд лет", desc: "Бирюзовый гигант с атмосферой из водорода, гелия и метана.", hist: "Зародился ближе к Солнцу, но был вытолкнут на окраину; столкновение с огромным телом опрокинуло его ось вращения.", fact: "Вращается практически «лёжа на боку» (наклон оси 98°).", diam: "50 724 км", temp: "-195 °C", year: "84 года • 28 спутн.", orb: 448, r: 22, sp: 0.0032, a: 3.3, color: "#22d3ee", glow: "rgba(34,211,238,0.55)", tex: makeTex('uranus') },
-  { id: 'neptune', name: "Нептун", type: "Ледяной гигант", age: "4,50 млрд лет", desc: "Самая далёкая планета системы со сверхзвуковыми ветрами.", hist: "Сформировался из льда и камня в холодной зоне и мигрировал на дальнюю орбиту, захватив по пути спутник Тритон.", fact: "Скорость ветров на Нептуне достигает 2100 км/ч.", diam: "49 244 км", temp: "-201 °C", year: "165 лет • 16 спутн.", orb: 505, r: 21, sp: 0.0024, a: 0.2, color: "#3b82f6", glow: "rgba(59,130,246,0.65)", tex: makeTex('neptune') },
-  { id: 'pluto', name: "Плутон", type: "Карликовая планета", age: "4,50 млрд лет", desc: "Самый известный мир пояса Койпера с ледяным сердцем (область Томбо).", hist: "Собрался из замёрзших газов и камня на ледяной окраине системы, где не хватило массы расчистить свою орбиту.", fact: "Плутон меньше нашей Луны по диаметру и массе.", diam: "2 376 км", temp: "-229 °C", year: "248 лет • 5 спутн.", orb: 560, r: 9.5, sp: 0.0018, a: 4.1, color: "#fbcfe8", glow: "rgba(244,114,182,0.55)", tex: makeTex('moon') }
+  {
+    id: 'sun', isSun: true, name: "Солнце", type: "Жёлтый карлик", age: "4,60 млрд лет",
+    desc: "Центральная звезда системы, удерживающая гравитацией все планеты.",
+    hist: "Родилось из газопылевого облака, сжавшегося от ударной волны сверхновой.",
+    fact: "Свет от Солнца летит до Земли 8 минут 20 секунд.",
+    joke: "Единственный босс, вокруг которого реально вертится всё.",
+    pastName: "Молодое Солнце (Т Тельца)", pastAge: "Только зажглось",
+    pastDesc: "Буйная молодая звезда, испускающая мощнейшие вспышки и солнечный ветер.",
+    pastHist: "Светило на 30% тусклее, но вращалось в 10 раз быстрее и сдувало лишний газ.",
+    pastFact: "Вокруг молодого Солнца вращался плотный протопланетный диск из пыли.",
+    pastJoke: "Гиперактивный подросток, разбрасывающий радиацию во все стороны.",
+    diam: "1 392 700 км", temp: "+5 500 °C", year: "8 планет", orb: 0, r: 52, sp: 0, a: 0, color: "#fbbf24", glow: "rgba(255,160,20,0.85)", tex: texMap.sun, pastTex: texMap.youngSun
+  },
+  {
+    id: 'mercury', name: "Меркурий", type: "Земная группа", age: "4,50 млрд лет",
+    desc: "Самая близкая к Солнцу планета с гигантским железным ядром.",
+    hist: "В юности пережил столкновение с крупной протопланетой, сорвавшее почти всю его кору.",
+    fact: "День на Меркурии длится вдвое дольше его года.",
+    joke: "Живёт у батареи: днём +430 °C, ночью -180 °C.",
+    pastName: "Прото-Меркурий", pastAge: "Эпоха бомбардировок",
+    pastDesc: "Раскалённый шар из магмы, который был вдвое крупнее нынешнего.",
+    pastHist: "Прямо сейчас в него врезается гигантский астероид, сдирая каменную мантию.",
+    pastFact: "После удара у Меркурия осталось самое большое железное ядро среди планет.",
+    pastJoke: "Ещё целый, но уже готовится к самому жёсткому редизайну в системе.",
+    diam: "4 879 км", temp: "+167 °C", year: "88 сут • 0 спутн.", orb: 82, r: 11, sp: 0.022, a: 0.6, color: "#a8a29e", glow: "rgba(214,211,209,0.5)", tex: texMap.mercury, pastTex: texMap.lava
+  },
+  {
+    id: 'venus', name: "Венера", type: "Земная группа", age: "4,50 млрд лет",
+    desc: "Самая горячая планета системы с облаками из серной кислоты.",
+    hist: "Потеряла свои древние океаны из-за близости к Солнцу и парникового эффекта.",
+    fact: "Вращается в обратную сторону — Солнце там встаёт на западе.",
+    joke: "Сестра-близнец Земли, которая слишком увлеклась солярием.",
+    pastName: "Юная Венера", pastAge: "До парникового ада",
+    pastDesc: "Молодая остывающая планета с первичными океанами и паровой атмосферой.",
+    pastHist: "В первые сотни миллионов лет на Венере вполне могла существовать жидкая вода.",
+    pastFact: "Позже мощный удар раскрутил Венеру в обратную сторону, а вода испарилась.",
+    pastJoke: "Пока ещё подаёт надежды как курорт, но скоро здесь закипят даже камни.",
+    diam: "12 104 км", temp: "+464 °C", year: "225 сут • 0 спутн.", orb: 122, r: 16, sp: 0.016, a: 2.5, color: "#facc15", glow: "rgba(250,204,21,0.55)", tex: texMap.venus, pastTex: texMap.lava
+  },
+  {
+    id: 'earth', name: "Земля", type: "Земная группа", age: "4,54 млрд лет",
+    desc: "Единственный известный мир с океанами воды и биосферой.",
+    hist: "После столкновения с планетой Тейей обрела мощное магнитное поле и Луну.",
+    fact: "71% поверхности Земли покрыт мировым океаном.",
+    joke: "Близняшка Луны с бонусом в виде «тараканов», делающих сайты.",
+    pastName: "Прото-Земля (Гадей)", pastAge: "Океан магмы",
+    pastDesc: "Раскалённый лавовый шар без кислорода и континентов.",
+    pastHist: "Рядом по орбите летит планета Тейя — через миг они столкнутся и создадут Луну.",
+    pastFact: "Сутки на молодой Земле длились всего 6 часов — она крутилась как волчок.",
+    pastJoke: "Никаких тараканов и людей — только сплошная лава и ожидание главного ДТП.",
+    diam: "12 742 км", temp: "+15 °C", year: "365 сут • 1 спутн.", orb: 170, r: 18, sp: 0.012, a: 1.35, color: "#38bdf8", glow: "rgba(56,189,248,0.7)", tex: texMap.earth, pastTex: texMap.lava, hasMoon: true
+  },
+  {
+    id: 'mars', name: "Марс", type: "Земная группа", age: "4,50 млрд лет",
+    desc: "Красная планета с ледяными шапками и гигантскими вулканами.",
+    hist: "Потерял магнитное поле и атмосферу из-за быстрого остывания ядра.",
+    fact: "Вулкан Олимп на Марсе в 2,5 раза выше Эвереста (21 км).",
+    joke: "Младший брат, которому Юпитер не дал доесть кашу.",
+    pastName: "Голубой Марс", pastAge: "Эпоха рек и морей",
+    pastDesc: "Влажная планета с глубокими реками и целым океаном в северном полушарии.",
+    pastHist: "В те времена у Марса ещё работало магнитное поле, защищавшее воду.",
+    pastFact: "На древнем Марсе шли дожди, а по руслам текли полноводные реки.",
+    pastJoke: "Был приличным курортом с морем, пока не забыл оплатить счёт за магнитное поле.",
+    diam: "6 779 км", temp: "-63 °C", year: "687 сут • 2 спутн.", orb: 220, r: 15.5, sp: 0.0095, a: 4.4, color: "#f43f5e", glow: "rgba(244,63,94,0.65)", tex: texMap.mars, pastTex: texMap.wetMars
+  },
+  {
+    id: 'jupiter', name: "Юпитер", type: "Газовый гигант", age: "4,56 млрд лет",
+    desc: "Крупнейшая планета системы, тяжелее всех остальных вместе взятых.",
+    hist: "Первенец системы: его ядро быстро выросло и пропылесосило весь газ вокруг.",
+    fact: "Большое Красное Пятно — ураган шириной больше Земли.",
+    joke: "Главный авторитет: сам отожрался, Марса оставил голодным.",
+    pastName: "Юпитер-мигрант", pastAge: "Великий поворот",
+    pastDesc: "Гигантский газовый пылесос, сместившийся ближе к Солнцу.",
+    pastHist: "Своей гравитацией он разогнал астероиды и не дал вырасти планете рядом.",
+    pastFact: "Если бы не обратный манёвр Сатурна, Юпитер мог бы поглотить внутренние планеты.",
+    pastJoke: "Ворвался в центр района, съел всю еду и устроил гравитационный беспредел.",
+    diam: "139 820 км", temp: "-110 °C", year: "11,8 лет • 95 спутн.", orb: 295, r: 36, sp: 0.006, a: 1.75, color: "#fb923c", glow: "rgba(251,146,60,0.6)", tex: texMap.jupiter, pastTex: texMap.jupiter
+  },
+  {
+    id: 'saturn', name: "Сатурн", type: "Газовый гигант", age: "4,50 млрд лет",
+    desc: "Газовый гигант с самой эффектной системой ледяных колец.",
+    hist: "Разорвал гравитацией ледяной спутник Хризалиду 150 млн лет назад, создав кольца.",
+    fact: "Плотность Сатурна меньше воды — он мог бы плавать в океане.",
+    joke: "Главный абьюзер-эстет: разбил свой спутник и носит как украшение.",
+    pastName: "Голый Сатурн (без колец)", pastAge: "До разрушения Хризалиды",
+    pastDesc: "Обычный жёлтый газовый гигант — в эту эпоху у него ещё не было колец!",
+    pastHist: "Вокруг него мирно кружила ледяная луна Хризалида до пересечения предела Роша.",
+    pastFact: "Кольца Сатурна моложе динозавров — в ранней системе их не существовало.",
+    pastJoke: "Пока ходит без украшений и не подозревает, что скоро разорвёт свой спутник.",
+    diam: "116 460 км", temp: "-140 °C", year: "29,4 года • 146 спутн.", orb: 375, r: 30, sp: 0.0045, a: 5.5, color: "#fde047", glow: "rgba(253,224,71,0.55)", tex: texMap.saturn, pastTex: texMap.saturn, hasRings: true
+  },
+  {
+    id: 'uranus', name: "Уран", type: "Ледяной гигант", age: "4,50 млрд лет",
+    desc: "Ледяной гигант бирюзового цвета, вращающийся лёжа на боку.",
+    hist: "Был вытолкнут на окраину и опрокинут ударом огромной ледяной протопланеты.",
+    fact: "Каждый полюс Урана 42 года освещается Солнцем, а затем 42 года во тьме.",
+    joke: "Решил, что вращаться стоя скучно, и катится лёжа на боку.",
+    pastName: "Вертикальный Уран", pastAge: "До великого удара",
+    pastDesc: "Ледяной гигант, который в молодости вращался абсолютно ровно.",
+    pastHist: "Формировался ближе к Солнцу, пока гравитация не вышвырнула его наружу.",
+    pastFact: "Скоро в него врежется тело вдвое тяжелее Земли и опрокинет ось на 98°.",
+    pastJoke: "Ещё стоит ровно и порядочно, но космический подкат сбоку уже на подлёте.",
+    diam: "50 724 км", temp: "-195 °C", year: "84 года • 28 спутн.", orb: 445, r: 22, sp: 0.0032, a: 3.3, color: "#22d3ee", glow: "rgba(34,211,238,0.55)", tex: texMap.uranus, pastTex: texMap.uranus
+  },
+  {
+    id: 'neptune', name: "Нептун", type: "Ледяной гигант", age: "4,50 млрд лет",
+    desc: "Самая далёкая большая планета со сверхзвуковыми ветрами.",
+    hist: "Мигрировал в пояс Койпера и силой захватил в плен карликовую планету Тритон.",
+    fact: "Скорость ветров на Нептуне достигает 2100 км/ч.",
+    joke: "Обиделся на выселение, похитил Тритон и устроил сквозняк.",
+    pastName: "Ближний Нептун", pastAge: "До переезда на окраину",
+    pastDesc: "Молодой ледяной гигант, живший ближе к Солнцу, чем Уран!",
+    pastHist: "Позже Юпитер и Сатурн поменяли Нептун и Уран местами и вытолкнули в даль.",
+    pastFact: "В ту эпоху спутник Тритон ещё был свободной планетой в поясе Койпера.",
+    pastJoke: "Ещё не успел никого похитить и не знает, что его выселят на самый край.",
+    diam: "49 244 км", temp: "-201 °C", year: "165 лет • 16 спутн.", orb: 505, r: 21, sp: 0.0024, a: 0.2, color: "#3b82f6", glow: "rgba(59,130,246,0.65)", tex: texMap.neptune, pastTex: texMap.neptune
+  },
+  {
+    id: 'pluto', name: "Плутон", type: "Карликовая планета", age: "4,50 млрд лет",
+    desc: "Крупнейший мир пояса Койпера с гигантским ледяным сердцем.",
+    hist: "76 лет считался 9-й планетой, пока в 2006 году его не перевели в карликовые.",
+    fact: "Меньше Луны и кружится со спутником Хароном вокруг общей точки.",
+    joke: "Официальный изгой: выгнали из клуба планет, но он нарисовал себе сердечко.",
+    pastName: "Молодой Плутон", pastAge: "Наравне со всеми",
+    pastDesc: "Один из тысяч ледяных зародышей в густом первичном поясе Койпера.",
+    pastHist: "Миграция Нептуна вытолкнула Плутон на вытянутую наклонную орбиту.",
+    pastFact: "В те времена никто ещё не делил планеты на «большие» и «карликовые».",
+    pastJoke: "Пока не знает, что через 4,5 млрд лет его обидят астрономы на Земле.",
+    diam: "2 376 км", temp: "-229 °C", year: "248 лет • 5 спутн.", orb: 560, r: 9.5, sp: 0.0018, a: 4.1, color: "#fbcfe8", glow: "rgba(244,114,182,0.55)", tex: texMap.moon, pastTex: texMap.moon
+  }
 ];
-
 const stars = Array.from({length: 550}, () => ({
   x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.25,
   a: Math.random() * 0.75 + 0.2, p: Math.random() * 6.28, sparkle: Math.random() > 0.91,
   c: ['#ffffff', '#bae6fd', '#fde047', '#fed7aa', '#e9d5ff', '#a5f3fc'][Math.floor(Math.random() * 6)]
 }));
 
-// 450 блестящих пылинок Млечного Пути вдоль диагональной полосы
 const milkyWay = Array.from({length: 450}, () => {
-  const u = (Math.random() - 0.5) * 1.8;
-  const spread = (Math.random() + Math.random() - 1) * 0.16;
+  const u = (Math.random() - 0.5) * 1.8, spread = (Math.random() + Math.random() - 1) * 0.16;
   return { u, v: spread, r: Math.random() * 1.3 + 0.2, a: Math.random() * 0.65 + 0.15, p: Math.random() * 6.28, c: ['#e0f2fe', '#f3e8ff', '#fef9c3', '#ffffff'][Math.floor(Math.random() * 4)] };
 });
 
-const asteroids = Array.from({length: 260}, (_, idx) => {
-  const isKuiper = idx > 160;
+const asteroids = Array.from({length: 420}, (_, idx) => {
+  const isKuiper = idx > 160 && idx <= 260, isProto = idx > 260;
   return {
-    orb: isKuiper ? (530 + Math.random() * 45) : (252 + (Math.random() - 0.5) * 20),
-    a: Math.random() * 6.28, sp: (isKuiper ? 0.0016 : 0.007) + Math.random() * 0.002,
-    y: (Math.random() - 0.5) * (isKuiper ? 14 : 7), s: Math.random() * 2.4 + 0.8,
+    isProto, orb: isProto ? (65 + Math.random() * 510) : (isKuiper ? (530 + Math.random() * 45) : (252 + (Math.random() - 0.5) * 20)),
+    a: Math.random() * 6.28, sp: (isKuiper ? 0.0016 : 0.007) + Math.random() * 0.003,
+    y: (Math.random() - 0.5) * (isProto ? 18 : (isKuiper ? 14 : 7)), s: Math.random() * 2.4 + 0.8,
     rot: Math.random() * 6.28, rotSp: (Math.random() - 0.5) * 0.04,
     shade: ['#94a3b8', '#cbd5e1', '#a8a29e', '#78716c'][Math.floor(Math.random() * 4)]
   };
 });
-let drawnItems = [], dragX = null, dragY = null, pinch = null, saturnTaps = 0, tapTimer = null, ringBurst = 0;
+
+let drawnItems = [], dragX = null, dragY = null, downX = 0, downY = 0, moved = false, pinch = null, saturnTaps = 0, tapTimer = null, ringBurst = 0;
 const listEl = document.getElementById('planetList'), sideNav = document.getElementById('sideNav'), card = document.getElementById('info-card');
 document.getElementById('mobMenu').onclick = () => sideNav.classList.toggle('open');
 document.getElementById('closeCard').onclick = () => { card.style.display = 'none'; selectedId = null; renderList(); };
+document.getElementById('openStoryBtn').onclick = () => { document.getElementById('story-modal').style.display = 'flex'; sideNav.classList.remove('open'); };
+document.getElementById('closeStoryBtn').onclick = () => { document.getElementById('story-modal').style.display = 'none'; };
+document.getElementById('eraBtn').onclick = function() {
+  isPast = !isPast;
+  this.textContent = isPast ? '🔥 4,5 млрд лет назад' : '⏳ Эпоха: Настоящее';
+  this.classList.toggle('active-amber', isPast);
+  renderList(document.getElementById('searchInput').value);
+  const cur = bodies.find(b => b.id === selectedId);
+  if (cur) selectBody(cur, card.style.display === 'block');
+};
 
 function renderList(f = '') {
   listEl.innerHTML = '';
-  bodies.filter(b => b.name.toLowerCase().includes(f.toLowerCase())).forEach(b => {
+  bodies.filter(b => (isPast ? b.pastName : b.name).toLowerCase().includes(f.toLowerCase())).forEach(b => {
     const el = document.createElement('div');
     el.className = 'p-item' + (selectedId === b.id ? ' active' : '');
-    el.innerHTML = `<div class="dot" style="background:${b.color};color:${b.color}"></div><div><b>${b.name}</b><span>${b.type}</span></div>`;
+    const title = isPast ? b.pastName : b.name, sub = isPast ? b.pastAge : b.type;
+    el.innerHTML = `<div class="dot" style="background:${b.color};color:${b.color}"></div><div><b>${title}</b><span>${sub}</span></div>`;
     el.onclick = () => { selectBody(b, true); sideNav.classList.remove('open'); };
     listEl.appendChild(el);
   });
 }
+
 function selectBody(b, show = true) {
+  if (!b) return;
   selectedId = b.id;
-  document.getElementById('c-name').textContent = b.name; document.getElementById('c-type').textContent = b.type;
-  document.getElementById('c-desc').textContent = b.desc;
-  document.getElementById('c-hist').textContent = '🌌 Как появилась: ' + b.hist;
-  document.getElementById('c-fact').textContent = '💡 Факт: ' + b.fact;
-  document.getElementById('c-age').textContent = b.age; document.getElementById('c-diam').textContent = b.diam;
-  document.getElementById('c-temp').textContent = b.temp; document.getElementById('c-year').textContent = b.year;
+  const badge = document.getElementById('c-type');
+  badge.textContent = isPast ? ('4,5 МЛРД ЛЕТ НАЗАД • ' + b.pastAge) : b.type;
+  badge.classList.toggle('past', isPast);
+  document.getElementById('c-name').textContent = isPast ? b.pastName : b.name;
+  document.getElementById('c-desc').textContent = isPast ? b.pastDesc : b.desc;
+  document.getElementById('c-hist').textContent = '🌌 ' + (isPast ? b.pastHist : b.hist);
+  document.getElementById('c-fact').textContent = '💡 ' + (isPast ? b.pastFact : b.fact);
+  document.getElementById('c-joke').textContent = '🪐 ' + (isPast ? b.pastJoke : b.joke);
+  document.getElementById('c-age').textContent = isPast ? b.pastAge : b.age;
+  document.getElementById('c-diam').textContent = b.diam;
+  document.getElementById('c-temp').textContent = b.temp;
+  document.getElementById('c-year').textContent = b.year;
   if (show) card.style.display = 'block';
   renderList(document.getElementById('searchInput').value);
 }
+
 document.getElementById('searchInput').oninput = e => renderList(e.target.value);
 document.getElementById('pauseBtn').onclick = e => { paused = !paused; e.target.textContent = paused ? '▶ Пуск' : '⏸ Пауза'; };
 const speeds = [1, 2.5, 0.3]; let sIdx = 0;
 document.getElementById('speedBtn').onclick = e => { sIdx = (sIdx + 1) % speeds.length; speedMult = speeds[sIdx]; e.target.textContent = speedMult + '× Скорость'; };
 document.getElementById('resetBtn').onclick = () => { tilt = 0.28; yaw = 0; roll = isMob ? -0.55 : -0.32; zoom = isMob ? 0.92 : 1.32; };
-selectBody(bodies, !isMob);
-
+selectBody(bodies.at(0), !isMob);
 function project(x, y, z) {
   const x1 = x * Math.cos(yaw) - z * Math.sin(yaw);
   const z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
@@ -285,12 +467,14 @@ function project(x, y, z) {
 
 function drawSphere(it) {
   const { x, y, r, data, wx, wz } = it; if (!isFinite(r) || r < 0.8) return;
+  const activeTex = (isPast && data.pastTex) ? data.pastTex : data.tex;
   const atmo = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 1.45);
-  atmo.addColorStop(0, data.glow); atmo.addColorStop(1, 'rgba(0,0,0,0)');
+  atmo.addColorStop(0, isPast && data.pastTex === texMap.lava ? 'rgba(249,115,22,0.75)' : data.glow);
+  atmo.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = atmo; ctx.beginPath(); ctx.arc(x, y, r * 1.45, 0, Math.PI * 2); ctx.fill();
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
   const spin = (time * (data.isSun ? 0.15 : 0.45)) % 1, texW = r * 4, texH = r * 2, ox = x - r - spin * (texW / 2);
-  ctx.drawImage(data.tex, ox, y - r, texW, texH); ctx.drawImage(data.tex, ox + texW / 2, y - r, texW, texH);
+  ctx.drawImage(activeTex, ox, y - r, texW, texH); ctx.drawImage(activeTex, ox + texW / 2, y - r, texW, texH);
   if (!data.isSun) {
     const d = Math.hypot(wx, wz) || 1, lx = (-wx / d) * r * 0.45, lz = wz > 0 ? 0.25 : -0.15;
     const sh = ctx.createRadialGradient(x + lx, y - r * 0.2 + r * lz, r * 0.15, x, y, r * 1.05);
@@ -298,7 +482,7 @@ function drawSphere(it) {
     ctx.fillStyle = sh; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
   ctx.restore();
-  if (data.hasRings) {
+  if (data.hasRings && !isPast) {
     if (ringBurst > 0) ringBurst = Math.max(0, ringBurst - 0.012);
     const boost = 1 + ringBurst * 0.45;
     ctx.save(); ctx.translate(x, y); ctx.rotate(roll - 0.12 + ringBurst * 0.4);
@@ -322,7 +506,7 @@ function handleTap(cx, cy) {
     const it = drawnItems[i];
     if (!it.isAst && Math.hypot(cx - it.x, cy - it.y) <= it.r + 22) {
       selectBody(it.data, true);
-      if (it.data.id === 'saturn') {
+      if (it.data.id === 'saturn' && !isPast) {
         saturnTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 900);
         if (saturnTaps >= 3) { saturnTaps = 0; ringBurst = 1.0; const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3800); }
       }
@@ -330,63 +514,55 @@ function handleTap(cx, cy) {
     }
   }
 }
-canvas.addEventListener('touchstart', e => {
-  if (e.touches.length === 1) {
-    const t0 = e.touches.item(0);
-    dragX = t0.clientX; dragY = t0.clientY;
-    handleTap(dragX, dragY);
-  } else if (e.touches.length === 2) {
-    dragX = dragY = null;
-    const t0 = e.touches.item(0), t1 = e.touches.item(1);
-    pinch = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-  }
-}, { passive: true });
 
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) { const t0 = e.touches.item(0); downX = dragX = t0.clientX; downY = dragY = t0.clientY; moved = false; }
+  else if (e.touches.length === 2) { dragX = dragY = null; moved = true; const t0 = e.touches.item(0), t1 = e.touches.item(1); pinch = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); }
+}, { passive: true });
 canvas.addEventListener('touchmove', e => {
   if (e.touches.length === 1 && dragY !== null) {
     const t0 = e.touches.item(0);
+    if (Math.hypot(t0.clientX - downX, t0.clientY - downY) > 8) moved = true;
     tilt = Math.max(0.08, Math.min(1.2, tilt + (t0.clientY - dragY) * 0.005));
-    yaw += (t0.clientX - dragX) * 0.006;
-    dragX = t0.clientX; dragY = t0.clientY;
+    yaw += (t0.clientX - dragX) * 0.006; dragX = t0.clientX; dragY = t0.clientY;
   } else if (e.touches.length === 2 && pinch && pinch > 10) {
     const t0 = e.touches.item(0), t1 = e.touches.item(1);
     const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-    if (d > 10 && isFinite(d / pinch)) {
-      zoom = Math.max(0.55, Math.min(2.4, zoom * (d / pinch)));
-      pinch = d;
-    }
+    if (d > 10 && isFinite(d / pinch)) { zoom = Math.max(0.55, Math.min(2.4, zoom * (d / pinch))); pinch = d; }
   }
 }, { passive: true });
-
-canvas.addEventListener('touchend', () => { dragX = dragY = pinch = null; });
-canvas.addEventListener('mousedown', e => { dragX = e.clientX; dragY = e.clientY; handleTap(e.clientX, e.clientY); });
+canvas.addEventListener('touchend', e => { if (!moved && dragX !== null && e.touches.length === 0) handleTap(downX, downY); dragX = dragY = pinch = null; });
+canvas.addEventListener('mousedown', e => { downX = dragX = e.clientX; downY = dragY = e.clientY; moved = false; });
 canvas.addEventListener('mousemove', e => {
-  if (dragY !== null) { tilt = Math.max(0.08, Math.min(1.2, tilt + (e.clientY - dragY) * 0.004)); yaw += (e.clientX - dragX) * 0.005; dragX = e.clientX; dragY = e.clientY; }
+  if (dragY !== null) {
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) moved = true;
+    tilt = Math.max(0.08, Math.min(1.2, tilt + (e.clientY - dragY) * 0.004));
+    yaw += (e.clientX - dragX) * 0.005; dragX = e.clientX; dragY = e.clientY;
+  }
 });
-canvas.addEventListener('mouseup', () => { dragX = dragY = null; });
+canvas.addEventListener('mouseup', e => { if (!moved && dragX !== null) handleTap(e.clientX, e.clientY); dragX = dragY = null; });
 canvas.addEventListener('wheel', e => { zoom = Math.max(0.55, Math.min(2.4, zoom - e.deltaY * 0.001)); }, { passive: true });
 
 function render() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth; H = window.innerHeight;
-  if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
-  }
+  if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) { canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
   if (!paused) time += 0.016 * speedMult;
+
   const bg = ctx.createRadialGradient(W * 0.46, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.9);
-  bg.addColorStop(0, '#122256'); bg.addColorStop(0.45, '#070e2b'); bg.addColorStop(1, '#010206');
+  if (isPast) { bg.addColorStop(0, '#431407'); bg.addColorStop(0.45, '#1c0a04'); bg.addColorStop(1, '#050202'); }
+  else { bg.addColorStop(0, '#122256'); bg.addColorStop(0.45, '#070e2b'); bg.addColorStop(1, '#010206'); }
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
   ctx.save(); ctx.translate(W * 0.5, H * 0.5); ctx.rotate(roll - 0.12);
   const neb1 = ctx.createRadialGradient(-W * 0.1, -H * 0.04, 10, 0, 0, W * 0.72);
-  neb1.addColorStop(0, 'rgba(168,85,247,0.18)'); neb1.addColorStop(0.35, 'rgba(56,189,248,0.13)');
-  neb1.addColorStop(0.7, 'rgba(99,102,241,0.05)'); neb1.addColorStop(1, 'rgba(0,0,0,0)');
+  neb1.addColorStop(0, isPast ? 'rgba(249,115,22,0.2)' : 'rgba(168,85,247,0.18)');
+  neb1.addColorStop(0.4, isPast ? 'rgba(234,88,12,0.1)' : 'rgba(56,189,248,0.13)');
+  neb1.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = neb1; ctx.beginPath(); ctx.ellipse(0, 0, W * 0.85, H * 0.36, 0, 0, 6.28); ctx.fill();
   milkyWay.forEach(m => {
-    ctx.fillStyle = m.c; ctx.globalAlpha = Math.max(0.05, Math.min(0.85, m.a + Math.sin(time * 4 + m.p) * 0.25));
+    ctx.fillStyle = isPast ? '#fed7aa' : m.c; ctx.globalAlpha = Math.max(0.05, Math.min(0.85, m.a + Math.sin(time * 4 + m.p) * 0.25));
     ctx.beginPath(); ctx.arc(m.u * W * 0.6, m.v * H, m.r, 0, 6.28); ctx.fill();
   });
   ctx.restore(); ctx.globalAlpha = 1;
@@ -401,28 +577,14 @@ function render() {
   });
   ctx.globalAlpha = 1;
 
-  const cometCycle = (time * 0.14) % 1;
-  if (cometCycle < 0.72) {
-    const t = (cometCycle / 0.72) * 2 - 1, cpt = project(t * 650, (t * t - 0.35) * 240, t * 320 - 120), sunPt = project(0, 0, 0);
-    if (cpt && sunPt) {
-      const dx = cpt.x - sunPt.x, dy = cpt.y - sunPt.y, dist = Math.hypot(dx, dy) || 1, prox = Math.max(0.25, 1 - Math.abs(t) * 0.75);
-      const tailLen = 175 * cpt.scale * prox, tx = cpt.x + (dx / dist) * tailLen, ty = cpt.y + (dy / dist) * tailLen, nx = -dy / dist, ny = dx / dist, spread = 15 * cpt.scale * prox;
-      const tailGrad = ctx.createLinearGradient(cpt.x, cpt.y, tx, ty);
-      tailGrad.addColorStop(0, `rgba(224,242,254,${0.85 * prox})`); tailGrad.addColorStop(0.45, `rgba(125,211,252,${0.28 * prox})`); tailGrad.addColorStop(1, 'rgba(56,189,248,0)');
-      ctx.fillStyle = tailGrad; ctx.beginPath(); ctx.moveTo(cpt.x, cpt.y); ctx.lineTo(tx + nx * spread, ty + ny * spread); ctx.lineTo(tx - nx * spread, ty - ny * spread); ctx.closePath(); ctx.fill();
-      const headGlow = ctx.createRadialGradient(cpt.x, cpt.y, 0.5, cpt.x, cpt.y, 8 * cpt.scale);
-      headGlow.addColorStop(0, '#fff'); headGlow.addColorStop(0.4, `rgba(186,230,253,${0.75 * prox})`); headGlow.addColorStop(1, 'rgba(56,189,248,0)');
-      ctx.fillStyle = headGlow; ctx.beginPath(); ctx.arc(cpt.x, cpt.y, 8 * cpt.scale, 0, 6.28); ctx.fill();
-    }
-  }
-
   bodies.forEach(b => {
     if (!b.orb) return; ctx.beginPath(); let st = false;
     for (let a = 0; a <= 6.35; a += 0.08) {
       const pt = project(Math.cos(a) * b.orb, 0, Math.sin(a) * b.orb);
       if (pt) { if (!st) { ctx.moveTo(pt.x, pt.y); st = true; } else ctx.lineTo(pt.x, pt.y); }
     }
-    ctx.strokeStyle = selectedId === b.id ? 'rgba(165,180,252,0.8)' : 'rgba(130,165,255,0.28)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.strokeStyle = selectedId === b.id ? 'rgba(165,180,252,0.8)' : (isPast ? 'rgba(251,146,60,0.25)' : 'rgba(130,165,255,0.28)');
+    ctx.lineWidth = 1.2; ctx.stroke();
   });
 
   const list = [];
@@ -432,16 +594,22 @@ function render() {
     if (pt) {
       list.push({ data: b, x: pt.x, y: pt.y, r: b.r * pt.scale, depth: pt.depth, wx, wz });
       if (b.hasMoon) {
-        const ma = time * 2.2, mx = wx + Math.cos(ma) * 34, mz = wz + Math.sin(ma) * 34, mp = project(mx, -4, mz);
-        if (mp) list.push({ data: { id: 'moon', name: 'Луна', type: 'Спутник Земли', age: '4,51 млрд лет', desc: 'Единственный естественный спутник Земли.', hist: 'Образовалась из обломков после касательного столкновения молодой Земли с протопланетой Тейей — поэтому их грунт идентичен.', fact: 'Всегда повёрнута к Земле одной стороной.', diam: '3 474 км', temp: '-53 °C', year: '27,3 сут • 0 спутн.', glow: 'rgba(255,255,255,0.55)', tex: moonTex }, x: mp.x, y: mp.y, r: 6.2 * mp.scale, depth: mp.depth, wx: mx, wz: mz });
+        if (!isPast) {
+          const ma = time * 2.2, mx = wx + Math.cos(ma) * 34, mz = wz + Math.sin(ma) * 34, mp = project(mx, -4, mz);
+          if (mp) list.push({ data: { id: 'moon', name: 'Луна', type: 'Спутник Земли', age: '4,51 млрд лет', desc: 'Единственный спутник Земли.', hist: 'Образовалась из обломков после столкновения молодой Земли с Тейей.', fact: 'Всегда повёрнута к Земле одной стороной.', joke: 'Близняшка Земли без «тараканов», управляющая нашими приливами.', pastName: 'Луна', pastAge: 'Ещё не родилась', pastDesc: 'Луны ещё нет — она появится из обломков столкновения Земли и Тейи.', pastHist: 'Материал будущей Луны пока находится внутри Земли и Тейи.', pastFact: 'Сразу после рождения Луна была в 15 раз ближе к Земле.', pastJoke: 'Пока существует только в виде проекта.', diam: '3 474 км', temp: '-53 °C', year: '27,3 сут', glow: 'rgba(255,255,255,0.55)', tex: texMap.moon }, x: mp.x, y: mp.y, r: 6.2 * mp.scale, depth: mp.depth, wx: mx, wz: mz });
+        } else {
+          const ta = b.a - 0.32, tx = Math.cos(ta) * 176, tz = Math.sin(ta) * 176, tp = project(tx, 5, tz);
+          if (tp) list.push({ data: { id: 'theia', name: 'Планета Тейя', type: 'Протопланета', age: '4,54 млрд лет назад', desc: 'Древняя планета размером с Марс, летящая наперерез молодой Земле.', hist: 'Столкнётся с Прото-Землёй по касательной, отдав ей своё железное ядро и породив Луну.', fact: 'Названа в честь титаниды Тейи — матери богини Луны Селены.', joke: 'Камикадзе Солнечной системы: пожертвовала собой, чтобы у Земли появились Луна и приливы.', pastName: 'Протопланета Тейя', pastAge: 'За миг до столкновения', pastDesc: 'Древняя планета размером с Марс, сближающаяся с молодой Землёй.', pastHist: 'Через мгновение она врежется в Землю по касательной — из обломков родится Луна.', pastFact: 'Названа в честь титаниды Тейи — матери богини Луны Селены.', pastJoke: 'Главный участник космического ДТП, подарившего нам романтику лунных ночей.', diam: '6 100 км', temp: '+1 200 °C', year: '368 сут', glow: 'rgba(249,115,22,0.75)', tex: texMap.lava }, x: tp.x, y: tp.y, r: 12 * tp.scale, depth: tp.depth, wx: tx, wz: tz });
+        }
       }
     }
   });
 
   asteroids.forEach(a => {
+    if (a.isProto && !isPast) return;
     if (!paused) { a.a += a.sp * speedMult; a.rot += a.rotSp * speedMult; }
     const pt = project(Math.cos(a.a) * a.orb, a.y, Math.sin(a.a) * a.orb);
-    if (pt) list.push({ isAst: true, x: pt.x, y: pt.y, r: a.s * pt.scale, depth: pt.depth, rot: a.rot, shade: a.shade });
+    if (pt) list.push({ isAst: true, x: pt.x, y: pt.y, r: a.s * pt.scale, depth: pt.depth, rot: a.rot, shade: a.isProto ? '#fb923c' : a.shade });
   });
 
   list.sort((a, b) => b.depth - a.depth); drawnItems = list;
@@ -457,3 +625,4 @@ render();
 </script>
 </body>
 </html>
+
