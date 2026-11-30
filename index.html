@@ -370,20 +370,27 @@ function drawSphere(it) {
 }
 function handleTap(cx, cy) {
   sideNav.classList.remove('open');
+  let best = null, bestScore = Infinity;
   for (let i = drawnItems.length - 1; i >= 0; i--) {
     const it = drawnItems[i];
     if (it.isAst) continue;
-    const hitRadius = it.data.id === 'saturn' ? (it.r * 2.2 + 15) : (it.r + 22);
-    if (Math.hypot(cx - it.x, cy - it.y) <= hitRadius) {
-      selectBody(it.data, true);
-      if (it.data.id === 'saturn' && !isPast) {
-        saturnTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 1400);
-        if (saturnTaps >= 3) { saturnTaps = 0; ringBurst = 1.0; const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3800); }
-      }
-      return;
+    const id = it.data.id;
+    const hitRadius = id === 'saturn' ? (it.r * 2.1 + 10) : (id === 'sun' ? it.r + 2 : (id === 'moon' ? it.r + 6 : it.r + 14));
+    const dist = Math.hypot(cx - it.x, cy - it.y);
+    if (dist <= hitRadius) {
+      const score = id === 'sun' ? dist + 18 : (id === 'moon' ? dist + 12 : dist);
+      if (score < bestScore) { bestScore = score; best = it; }
+    }
+  }
+  if (best) {
+    selectBody(best.data, true);
+    if (best.data.id === 'saturn' && !isPast) {
+      saturnTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 1400);
+      if (saturnTaps >= 3) { saturnTaps = 0; ringBurst = 1.0; const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3800); }
     }
   }
 }
+
 
 canvas.addEventListener('touchstart', e => {
   if (e.touches.length === 1) { const t0 = e.touches.item(0); downX = dragX = t0.clientX; downY = dragY = t0.clientY; moved = false; }
