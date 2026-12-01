@@ -162,13 +162,14 @@
 <div class="top-controls">
   <button class="mob-toggle glass" id="mobMenu"><span></span><span></span><span></span></button>
   <button class="pill-btn glass" id="eraBtn">⏳ Эпоха: Настоящее</button>
+  <button class="pill-btn glass playing" id="labelsBtn">🏷️ Имена</button>
   <button class="pill-btn glass" id="musicBtn">🔇 Звук</button>
   <button class="pill-btn glass" id="guideBtn">?</button>
 </div>
 <aside class="side-nav glass" id="sideNav">
   <div class="brand"><div class="brand-left"><div class="brand-dot"></div><span>COSMOS ATLAS</span></div></div>
   <button class="menu-action-btn" id="openStoryBtn"><span>📖 История нашей системы</span><span>→</span></button>
-  <button class="menu-action-btn gold" id="openAchBtn"><span id="achBtnLabel">🏆 Секреты (0/4)</span><span>→</span></button>
+  <button class="menu-action-btn gold" id="openAchBtn"><span id="achBtnLabel">🏆 Секреты (0/6)</span><span>→</span></button>
   <input type="text" class="search-box" id="searchInput" placeholder="Поиск объекта...">
   <div class="planet-list" id="planetList"></div>
 </aside>
@@ -292,12 +293,9 @@ function makeTex(type) {
     for (let i = 0; i < 28; i++) { o.beginPath(); o.ellipse(Math.random() * 256, 20 + Math.random() * 88, Math.random() * 26 + 8, Math.random() * 16 + 6, Math.random(), 0, Math.PI * 2); o.fill(); }
     o.fillStyle = 'rgba(255,255,255,0.58)';
     for (let i = 0; i < 55; i++) { o.beginPath(); o.ellipse(Math.random() * 256, Math.random() * 128, Math.random() * 32 + 8, 3.5, 0.1, 0, Math.PI * 2); o.fill(); }
-  } else if (type === 'mars') {
-    o.fillStyle = '#dc2626'; o.fillRect(0, 0, 256, 128); o.fillStyle = 'rgba(255,255,255,0.88)'; o.fillRect(0, 0, 256, 9); o.fillRect(0, 120, 256, 8);
-  } else if (type === 'jupiter') {
+    } else if (type === 'jupiter') {
     const bands = ['#9a3412', '#fed7aa', '#c2410c', '#fff7ed', '#7c2d12', '#fdba74', '#9a3412'];
     bands.forEach((col, idx) => { o.fillStyle = col; o.fillRect(0, idx * (128 / bands.length), 256, (128 / bands.length) + 1); });
-    o.fillStyle = '#dc2626'; o.beginPath(); o.ellipse(140, 82, 18, 10, 0, 0, Math.PI * 2); o.fill();
   } else if (type === 'saturn') {
     const bands = ['#a16207', '#fef08a', '#ca8a04', '#fef9c3', '#854d0e'];
     bands.forEach((col, idx) => { o.fillStyle = col; o.fillRect(0, idx * (128 / bands.length), 256, (128 / bands.length) + 1); });
@@ -329,7 +327,9 @@ const secretsData = {
   saturn: { title: "✨ Предел Роша (Сатурн)", hint: "Как открыть: найди Сатурн (жёлтая планета с кольцами) и быстро нажми 3 раза прямо по его кольцам.", story: "Тайна ледяной короны: 150 млн лет назад ледяной спутник Хризалида подошёл слишком близко к Сатурну. Гравитация гиганта разорвала его в клочья, а миллиарды осколков выстроились в кольца с тёмной щелью Кассини." },
   jupiter: { title: "🌪️ Вечный шторм (Юпитер)", hint: "Как открыть: найди Юпитер (самая большая полосатая планета) и быстро нажми на него 3 раза подряд.", story: "Секрет Большого Красного Пятна: этот гигантский ураган бушует уже больше 350 лет. Внутри него легко поместилась бы вся Земля, а скорость ветра достигает 430 км/ч!" },
   theia: { title: "💥 Свидетель Большого ДТП", hint: "Как открыть: нажми сверху на кнопку «⏳ Эпоха: Настоящее» (станет 4,5 млрд лет назад), найди Землю и нажми на оранжевую планету Тейю, которая летит прямо за ней.", story: "Рождение близнецов: за долю секунды до столкновения планета Тейя размером с Марс летит наперерез Прото-Земле. Удар подарит Земле магнитный щит, а из обломков родится Луна." },
-  pluto: { title: "👑 Справедливость для Плутона", hint: "Как открыть: открой левое меню (☰), выбери в самом низу «Плутон» и нажми в его карточке розовую кнопку «👑 Вернуть статус 9-й планеты».", story: "Реванш изгоя: в 2006 году астрономы вычеркнули Плутон из списка больших планет, но для миллионов людей он навсегда остался 9-й планетой с огромным ледяным сердцем." }
+   pluto: { title: "👑 Справедливость для Плутона", hint: "Как открыть: открой левое меню (☰), выбери в самом низу «Плутон» и нажми в его карточке розовую кнопку «👑 Вернуть статус 9-й планеты».", story: "Реванш изгоя: в 2006 году астрономы вычеркнули Плутон из списка больших планет, но для миллионов людей он навсегда остался 9-й планетой с огромным ледяным сердцем." },
+  comet: { title: "☄️ Охотник за кометами", hint: "Как открыть: поймай (нажми на) летящую комету с длинным голубым хвостом в глубоком космосе.", story: "Ледяной странник из облака Оорта: кометы состоят из замёрзших газов и пыли. Приближаясь к Солнцу, они испаряются, а солнечный ветер всегда сдувает их хвост строго в сторону от звезды!" },
+  sunflare: { title: "☀️ Корональный выброс", hint: "Как открыть: быстро нажми 3 раза подряд прямо по Солнцу.", story: "Ярость звезды: на Солнце произошла мощнейшая магнитная вспышка! Потоки заряженных частиц устремились в космос — на Земле это вызовет ярчайшие полярные сияния." }
 };
 const unlockedSecrets = new Set();
 function unlockSecret(key) {
@@ -354,6 +354,7 @@ renderAchievements();
 
 let drawnItems = [], dragX = null, dragY = null, downX = 0, downY = 0, moved = false, pinch = null;
 let saturnTaps = 0, jupTaps = 0, tapTimer = null, ringBurst = 0, jupBurst = 0, plutoBoost = 0, theiaCrash = 0;
+let debris = [];
 
 const listEl = document.getElementById('planetList'), sideNav = document.getElementById('sideNav'), card = document.getElementById('info-card');
 const guideModal = document.getElementById('guide-modal'), storyModal = document.getElementById('story-modal'), achModal = document.getElementById('ach-modal');
@@ -443,6 +444,7 @@ function drawSphere(it) {
   if (showRings && ringBurst > 0) ringBurst = Math.max(0, ringBurst - 0.012);
   if (data.id === 'jupiter' && jupBurst > 0) jupBurst = Math.max(0, jupBurst - 0.012);
   if (data.id === 'pluto' && plutoBoost > 0) plutoBoost = Math.max(0, plutoBoost - 0.01);
+  if (data.isSun && sunBurst > 0) sunBurst = Math.max(0, sunBurst - 0.012);
 
   const boost = 1 + ringBurst * 0.42;
   const ringAngle = roll - 0.12 + ringBurst * 0.35;
@@ -477,7 +479,7 @@ function drawSphere(it) {
 
   if (showRings) drawRingHalf(false);
 
-  const extraGlow = (data.id === 'jupiter' && jupBurst > 0) ? jupBurst : ((data.id === 'pluto' && plutoBoost > 0) ? plutoBoost : 0);
+  const extraGlow = (data.isSun && sunBurst > 0) ? sunBurst * 1.4 : ((data.id === 'jupiter' && jupBurst > 0) ? jupBurst : ((data.id === 'pluto' && plutoBoost > 0) ? plutoBoost : 0));
   const atmo = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * (1.45 + extraGlow * 0.7));
   atmo.addColorStop(0, extraGlow > 0 ? 'rgba(253, 224, 71, 0.9)' : (isPast && data.pastTex === texMap.lava ? 'rgba(249,115,22,0.75)' : data.glow));
   atmo.addColorStop(1, 'rgba(0,0,0,0)');
@@ -486,6 +488,21 @@ function drawSphere(it) {
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
   const spin = (time * (data.isSun ? 0.15 : 0.45)) % 1, texW = r * 4, texH = r * 2, ox = x - r - spin * (texW / 2);
   ctx.drawImage(activeTex, ox, y - r, texW, texH); ctx.drawImage(activeTex, ox + texW / 2, y - r, texW, texH);
+  if (data.id === 'jupiter') {
+    const spotScale = 1 + jupBurst * 1.25;
+    const spotShift = jupBurst > 0 ? Math.sin(time * 18) * r * 0.42 * jupBurst : Math.sin(time * 0.45) * r * 0.25;
+    ctx.save();
+    ctx.translate(x + spotShift, y + r * 0.26);
+    ctx.fillStyle = jupBurst > 0 ? '#ef4444' : '#dc2626';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.26 * spotScale, r * 0.15 * spotScale, Math.sin(time * 12) * 0.15 * jupBurst, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(254, 215, 170, 0.85)';
+    ctx.lineWidth = Math.max(1, r * 0.04 * spotScale);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   if (!data.isSun) {
     const d = Math.hypot(wx, wz) || 1, lx = (-wx / d) * r * 0.45, lz = wz > 0 ? 0.25 : -0.15;
     const sh = ctx.createRadialGradient(x + lx, y - r * 0.2 + r * lz, r * 0.15, x, y, r * 1.05);
@@ -504,10 +521,11 @@ function handleTap(cx, cy) {
     const it = drawnItems[i];
     if (it.isAst) continue;
     const id = it.data.id;
-    const hitRadius = id === 'saturn' ? (it.r * 2.3 + 18) : (id === 'sun' ? it.r + 4 : (id === 'theia' ? it.r + 20 : (id === 'moon' ? it.r + 12 : it.r + 22)));
+    const hitRadius = id === 'saturn' ? (it.r * 2.3 + 18) : (id === 'sun' ? it.r + 4 : (id === 'theia' ? it.r + 36 : (id === 'moon' ? it.r + 16 : it.r + 20)));
     const dist = Math.hypot(cx - it.x, cy - it.y);
     if (dist <= hitRadius) {
-      const score = id === 'sun' ? dist + 22 : (id === 'moon' ? dist + 14 : (id === 'theia' ? dist - 8 : dist));
+      const score = id === 'sun' ? dist + 24 : (id === 'moon' ? dist + 14 : (id === 'theia' ? dist - 22 : dist));
+
       if (score < bestScore) { bestScore = score; best = it; bestDist = dist; }
     }
   }
@@ -552,7 +570,7 @@ canvas.addEventListener('touchstart', e => {
 canvas.addEventListener('touchmove', e => {
   if (e.touches.length === 1 && dragY !== null) {
     const t0 = e.touches.item(0);
-    if (Math.hypot(t0.clientX - downX, t0.clientY - downY) > 18) moved = true;
+    if (Math.hypot(t0.clientX - downX, t0.clientY - downY) > 28) moved = true;
     tilt = Math.max(0.08, Math.min(1.2, tilt + (t0.clientY - dragY) * 0.005));
     yaw += (t0.clientX - dragX) * 0.006; dragX = t0.clientX; dragY = t0.clientY;
   } else if (e.touches.length === 2 && pinch && pinch > 10) {
@@ -630,22 +648,26 @@ function render() {
         } else {
           if (theiaCrash > 0) theiaCrash = Math.max(0, theiaCrash - 0.012);
           const impactProgress = theiaCrash > 0 ? Math.sin(theiaCrash * Math.PI) : 0;
-          const ta = b.a - 0.32 * (1 - impactProgress);
-          const rad = 176 - 6 * impactProgress;
-          const tx = Math.cos(ta) * rad, tz = Math.sin(ta) * rad, tp = project(tx, 5 * (1 - impactProgress), tz);
+
+          if (theiaCrash > 0) theiaCrash = Math.max(0, theiaCrash - 0.012);
+          const impactProgress = theiaCrash > 0 ? Math.sin(theiaCrash * Math.PI) : 0;
+          const ta = b.a - 0.55 * (1 - impactProgress);
+          const rad = 180 - 10 * impactProgress;
+          const tx = Math.cos(ta) * rad, tz = Math.sin(ta) * rad, tp = project(tx, 6 * (1 - impactProgress), tz);
           if (tp) {
-            list.push({ data: { id: 'theia', name: 'Планета Тейя', type: 'Протопланета', age: '4,54 млрд лет назад', desc: 'Древняя планета размером с Марс, летящая наперерез молодой Земле.', hist: 'Столкнётся с Прото-Землёй по касательной, отдав ей своё железное ядро и породив Луну.', fact: 'Названа в честь титаниды Тейи — матери богини Луны Селены.', joke: 'Камикадзе Солнечной системы: пожертвовала собой, чтобы у Земли появились Луна и приливы.', pastName: 'Протопланета Тейя', pastAge: 'Столкновение с Землёй!', pastDesc: 'Древняя планета размером с Марс в момент касательного удара о молодую Землю.', pastHist: 'Железное ядро Тейи сливается с земным, а выброшенная на орбиту мантия формирует Луну.', pastFact: 'Названа в честь титаниды Тейи — матери богини Луны Селены.', pastJoke: 'Главный участник космического ДТП, подарившего нам романтику лунных ночей.', diam: '6 100 км', temp: '+1 200 °C', year: '368 сут', glow: 'rgba(249,115,22,0.75)', tex: texMap.lava }, x: tp.x, y: tp.y, r: 12 * tp.scale, depth: tp.depth, wx: tx, wz: tz });
+            list.push({ data: { id: 'theia', name: 'Планета Тейя', type: 'Протопланета', age: '4,54 млрд лет назад', desc: 'Древняя планета размером с Марс, летящая наперерез молодой Земле.', hist: 'Столкнётся с Прото-Землёй по касательной, отдав ей своё железное ядро и породив Луну.', fact: 'Названа в честь титаниды Тейи — матери богини Луны Селены.', joke: 'Камикадзе Солнечной системы: пожертвовала собой, чтобы у Земли появились Луна и приливы.', pastName: 'Протопланета Тейя', pastAge: 'Столкновение с Землёй!', pastDesc: 'Древняя планета размером с Марс в момент касательного удара о молодую Землю.', pastHist: 'Железное ядро Тейи сливается с земным, а выброшенная на орбиту мантия формирует Луну.', pastFact: 'Названа в честь титаниды Тейи — матери богини Луны Селены.', pastJoke: 'Главный участник космического ДТП, подарившего нам романтику лунных ночей.', diam: '6 100 км', temp: '+1 200 °C', year: '368 сут', glow: 'rgba(249,115,22,0.85)', tex: texMap.lava }, x: tp.x, y: tp.y, r: 14 * tp.scale, depth: tp.depth, wx: tx, wz: tz });
             if (impactProgress > 0.2) {
-              const flash = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, 65 * pt.scale * impactProgress);
-              flash.addColorStop(0, `rgba(255, 255, 255, ${impactProgress})`);
-              flash.addColorStop(0.4, `rgba(251, 146, 60, ${0.85 * impactProgress})`);
-              flash.addColorStop(1, 'rgba(234, 88, 12, 0)');
-              ctx.fillStyle = flash; ctx.beginPath(); ctx.arc(pt.x, pt.y, 65 * pt.scale * impactProgress, 0, 6.28); ctx.fill();
-              for (let k = 0; k < 18; k++) {
-                const ang = (k / 18) * 6.28 + time * 5, dist = (15 + 48 * impactProgress) * pt.scale;
-                ctx.fillStyle = `rgba(254, 240, 138, ${impactProgress})`;
-                ctx.beginPath(); ctx.arc(pt.x + Math.cos(ang) * dist, pt.y + Math.sin(ang) * dist * 0.6, Math.max(1.5, 3 * pt.scale), 0, 6.28); ctx.fill();
+              if (debris.length === 0 && impactProgress > 0.85) {
+                for (let k = 0; k < 45; k++) {
+                  const ang = Math.random() * 6.28, spd = 1.8 + Math.random() * 5.5;
+                  debris.push({ x: pt.x, y: pt.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.7 - 1.5, life: 1.0, size: (1.5 + Math.random() * 3.5) * pt.scale, col: Math.random() > 0.35 ? '#f97316' : '#fef08a' });
+                }
               }
+              const flash = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, 85 * pt.scale * impactProgress);
+              flash.addColorStop(0, `rgba(255, 255, 255, ${impactProgress})`);
+              flash.addColorStop(0.35, `rgba(251, 146, 60, ${0.9 * impactProgress})`);
+              flash.addColorStop(1, 'rgba(234, 88, 12, 0)');
+              ctx.fillStyle = flash; ctx.beginPath(); ctx.arc(pt.x, pt.y, 85 * pt.scale * impactProgress, 0, 6.28); ctx.fill();
             }
           }
         }
