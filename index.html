@@ -237,6 +237,16 @@ const canvas = document.getElementById('cosmos'), ctx = canvas.getContext('2d');
 const isMob = window.innerWidth <= 768;
 let W = 0, H = 0, tilt = 0.28, yaw = 0, roll = isMob ? -0.55 : -0.32, zoom = isMob ? 0.92 : 1.32;
 let paused = false, speedMult = 1, selectedId = 'sun', time = 0, isPast = false;
+let showLabels = true, sunBurst = 0, sunTaps = 0;
+const comets = [
+  { a: 0.4, sp: 0.008, rx: 340, rz: 140, inc: 0.35, color: '#7dd3fc' },
+  { a: 2.8, sp: 0.006, rx: 470, rz: 190, inc: -0.45, color: '#a5f3fc' },
+  { a: 5.1, sp: 0.007, rx: 410, rz: 165, inc: 0.25, color: '#bae6fd' }
+];
+document.getElementById('labelsBtn').onclick = function() {
+  showLabels = !showLabels;
+  this.classList.toggle('playing', showLabels);
+};
 
 let audioCtx = null, isPlaying = false, chimeTimer = null;
 function playBell(freq = 523.25) {
@@ -335,7 +345,7 @@ const unlockedSecrets = new Set();
 function unlockSecret(key) {
   if (!secretsData[key] || unlockedSecrets.has(key)) return;
   unlockedSecrets.add(key);
-  document.getElementById('achBtnLabel').textContent = `🏆 Секреты (${unlockedSecrets.size}/4)`;
+  document.getElementById('achBtnLabel').textContent = `🏆 Секреты (${unlockedSecrets.size}/6)`;
   showToast(`🏆 Открыт секрет: ${secretsData[key].title}!`);
   if (isPlaying) playBell(659.25);
   renderAchievements();
@@ -535,27 +545,44 @@ function handleTap(cx, cy) {
       setTimeout(() => selectBody(best.data, true), 1100);
       return;
     }
+        if (best.data.id === 'comet') {
+      unlockSecret('comet');
+      showToast('☄️ Вы поймали ледяную комету из облака Оорта!');
+      return;
+    }
+    if (best.data.id === 'sun') {
+      sunTaps++; saturnTaps = 0; jupTaps = 0;
+      clearTimeout(tapTimer); tapTimer = setTimeout(() => { sunTaps = 0; }, 3000);
+      sunBurst = Math.max(sunBurst, 0.35 * sunTaps);
+      if (sunTaps === 3) { sunTaps = 0; sunBurst = 1.0; unlockSecret('sunflare'); }
+      else showToast(`☀️ Солнечная активность (${sunTaps}/3)...`);
+      return;
+    }
     if (best.data.id === 'saturn' && !isPast && bestDist > best.r + 2) {
-      saturnTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 2000);
-      ringBurst = Math.max(ringBurst, 0.3 * saturnTaps);
+      saturnTaps++; jupTaps = 0; sunTaps = 0;
+      clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 3000);
+      ringBurst = Math.max(ringBurst, 0.32 * saturnTaps);
+      card.style.display = 'none';
       if (saturnTaps < 3) {
         showToast(`✨ Резонанс колец Сатурна (${saturnTaps}/3)...`);
       } else {
-        saturnTaps = 0; ringBurst = 1.0; card.style.display = 'none';
+        saturnTaps = 0; ringBurst = 1.0;
         unlockSecret('saturn');
         showToast('✨ Предел Роша: ледяные кольца Сатурна вошли в резонанс!');
       }
       return;
     }
     if (best.data.id === 'jupiter') {
-      jupTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { jupTaps = 0; }, 2000);
-      jupBurst = Math.max(jupBurst, 0.3 * jupTaps);
+      jupTaps++; saturnTaps = 0; sunTaps = 0;
+      clearTimeout(tapTimer); tapTimer = setTimeout(() => { jupTaps = 0; }, 3000);
+      jupBurst = Math.max(jupBurst, 0.35 * jupTaps);
+      card.style.display = 'none';
       if (jupTaps < 3) {
         showToast(`🌪️ Усиление шторма Юпитера (${jupTaps}/3)...`);
       } else {
-        jupTaps = 0; jupBurst = 1.0; card.style.display = 'none';
+        jupTaps = 0; jupBurst = 1.0;
         unlockSecret('jupiter');
-        setTimeout(() => selectBody(best.data, true), 1100);
+        setTimeout(() => selectBody(best.data, true), 1500);
       }
       return;
     }
@@ -646,10 +673,7 @@ function render() {
           const ma = time * 2.2, mx = wx + Math.cos(ma) * 34, mz = wz + Math.sin(ma) * 34, mp = project(mx, -4, mz);
           if (mp) list.push({ data: { id: 'moon', name: 'Луна', type: 'Спутник Земли', age: '4,51 млрд лет', desc: 'Единственный спутник Земли.', hist: 'Образовалась из обломков после столкновения молодой Земли с Тейей.', fact: 'Всегда повёрнута к Земле одной стороной.', joke: 'Близняшка Земли без «тараканов», управляющая нашими приливами.', pastName: 'Луна', pastAge: 'Ещё не родилась', pastDesc: 'Луны ещё нет — она появится из обломков столкновения Земли и Тейи.', pastHist: 'Материал будущей Луны пока находится внутри Земли и Тейи.', pastFact: 'Сразу после рождения Луна была в 15 раз ближе к Земле.', pastJoke: 'Пока существует только в виде проекта.', diam: '3 474 км', temp: '-53 °C', year: '27,3 сут', glow: 'rgba(255,255,255,0.55)', tex: texMap.moon }, x: mp.x, y: mp.y, r: 6.2 * mp.scale, depth: mp.depth, wx: mx, wz: mz });
         } else {
-          if (theiaCrash > 0) theiaCrash = Math.max(0, theiaCrash - 0.012);
-          const impactProgress = theiaCrash > 0 ? Math.sin(theiaCrash * Math.PI) : 0;
-
-          if (theiaCrash > 0) theiaCrash = Math.max(0, theiaCrash - 0.012);
+                   if (theiaCrash > 0) theiaCrash = Math.max(0, theiaCrash - 0.012);
           const impactProgress = theiaCrash > 0 ? Math.sin(theiaCrash * Math.PI) : 0;
           const ta = b.a - 0.55 * (1 - impactProgress);
           const rad = 180 - 10 * impactProgress;
@@ -682,14 +706,52 @@ function render() {
     if (pt) list.push({ isAst: true, x: pt.x, y: pt.y, r: a.s * pt.scale, depth: pt.depth, rot: a.rot, shade: a.isProto ? '#fb923c' : a.shade });
   });
 
+    comets.forEach(c => {
+    if (!paused) c.a += c.sp * speedMult;
+    const cx = Math.cos(c.a) * c.rx, cz = Math.sin(c.a) * c.rz, cy = Math.sin(c.a) * c.rx * c.inc;
+    const pt = project(cx, cy, cz);
+    const distSun = Math.hypot(cx, cy, cz) || 1;
+    const tailLen = Math.max(45, 160 - distSun * 0.22);
+    const tPt = project(cx + (cx / distSun) * tailLen, cy + (cy / distSun) * tailLen, cz + (cz / distSun) * tailLen);
+    if (pt && tPt) {
+      list.push({ isComet: true, data: { id: 'comet' }, x: pt.x, y: pt.y, tx: tPt.x, ty: tPt.y, r: Math.max(6, 5 * pt.scale), depth: pt.depth, color: c.color });
+    }
+  });
+
   list.sort((a, b) => b.depth - a.depth); drawnItems = list;
   list.forEach(it => {
     if (it.isAst) {
       const r = Math.max(1, it.r); ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot); ctx.fillStyle = it.shade;
       ctx.beginPath(); ctx.moveTo(-r, -r * 0.4); ctx.lineTo(r * 0.3, -r); ctx.lineTo(r, r * 0.2); ctx.lineTo(r * 0.1, r); ctx.lineTo(-r * 0.8, r * 0.5); ctx.closePath(); ctx.fill(); ctx.restore();
-    } else drawSphere(it);
+    } else if (it.isComet) {
+      const grad = ctx.createLinearGradient(it.x, it.y, it.tx, it.ty);
+      grad.addColorStop(0, it.color); grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.strokeStyle = grad; ctx.lineWidth = it.r * 1.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(it.x, it.y); ctx.lineTo(it.tx, it.ty); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(it.x, it.y, it.r * 0.65, 0, 6.28); ctx.fill();
+    } else {
+      drawSphere(it);
+      if (showLabels && it.r > 2.5) {
+        const label = (isPast && it.data.pastName) ? it.data.pastName : it.data.name;
+        ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = it.data.id === 'theia' ? '#fed7aa' : 'rgba(226, 232, 240, 0.9)';
+        ctx.fillText(label, it.x, it.y + it.r + 14);
+      }
+    }
   });
+
+  for (let i = debris.length - 1; i >= 0; i--) {
+    const p = debris[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.life -= 0.014;
+    if (p.life <= 0) { debris.splice(i, 1); continue; }
+    ctx.globalAlpha = p.life; ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, 6.28); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
   requestAnimationFrame(render);
+
 }
 render();
 </script>
