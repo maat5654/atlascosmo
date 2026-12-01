@@ -73,9 +73,18 @@
     max-height: calc(100vh - 145px); overflow-y: auto;
   }
   @keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
   .card-head h3 { font-size: 20px; font-weight: 700; color: #fff; }
-  .close-btn { background: none; border: none; color: #94a3b8; font-size: 24px; line-height: 1; cursor: pointer; padding: 0 4px; }
+  .close-btn {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #cbd5e1; font-size: 20px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: 0.2s;
+  }
+  .close-btn:hover { background: rgba(244, 63, 94, 0.35); border-color: rgba(244, 63, 94, 0.6); color: #fff; }
+  .bottom-bar, .top-controls { pointer-events: none !important; }
+  .bottom-bar button, .top-controls button { pointer-events: auto !important; }
+
   .badge { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; padding: 3px 9px; border-radius: 6px; background: rgba(99, 102, 241, 0.35); color: #c7d2fe; margin-bottom: 9px; }
   .badge.past { background: rgba(234, 88, 12, 0.4); color: #fed7aa; }
   .desc { font-size: 12.5px; line-height: 1.45; color: #e2e8f0; margin-bottom: 9px; }
@@ -495,10 +504,10 @@ function handleTap(cx, cy) {
     const it = drawnItems[i];
     if (it.isAst) continue;
     const id = it.data.id;
-    const hitRadius = id === 'saturn' ? (it.r * 2.2 + 12) : (id === 'sun' ? it.r + 2 : (id === 'moon' ? it.r + 6 : it.r + 14));
+    const hitRadius = id === 'saturn' ? (it.r * 2.3 + 18) : (id === 'sun' ? it.r + 4 : (id === 'theia' ? it.r + 20 : (id === 'moon' ? it.r + 12 : it.r + 22)));
     const dist = Math.hypot(cx - it.x, cy - it.y);
     if (dist <= hitRadius) {
-      const score = id === 'sun' ? dist + 18 : (id === 'moon' ? dist + 12 : dist);
+      const score = id === 'sun' ? dist + 22 : (id === 'moon' ? dist + 14 : (id === 'theia' ? dist - 8 : dist));
       if (score < bestScore) { bestScore = score; best = it; bestDist = dist; }
     }
   }
@@ -508,18 +517,31 @@ function handleTap(cx, cy) {
       setTimeout(() => selectBody(best.data, true), 1100);
       return;
     }
-    if (best.data.id === 'saturn' && !isPast && bestDist > best.r + 4) {
-      saturnTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 1400);
-      ringBurst = Math.max(ringBurst, 0.25);
-      if (saturnTaps >= 3) { saturnTaps = 0; ringBurst = 1.0; card.style.display = 'none'; unlockSecret('saturn'); }
+    if (best.data.id === 'saturn' && !isPast && bestDist > best.r + 2) {
+      saturnTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 2000);
+      ringBurst = Math.max(ringBurst, 0.3 * saturnTaps);
+      if (saturnTaps < 3) {
+        showToast(`✨ Резонанс колец Сатурна (${saturnTaps}/3)...`);
+      } else {
+        saturnTaps = 0; ringBurst = 1.0; card.style.display = 'none';
+        unlockSecret('saturn');
+        showToast('✨ Предел Роша: ледяные кольца Сатурна вошли в резонанс!');
+      }
+      return;
+    }
+    if (best.data.id === 'jupiter') {
+      jupTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { jupTaps = 0; }, 2000);
+      jupBurst = Math.max(jupBurst, 0.3 * jupTaps);
+      if (jupTaps < 3) {
+        showToast(`🌪️ Усиление шторма Юпитера (${jupTaps}/3)...`);
+      } else {
+        jupTaps = 0; jupBurst = 1.0; card.style.display = 'none';
+        unlockSecret('jupiter');
+        setTimeout(() => selectBody(best.data, true), 1100);
+      }
       return;
     }
     selectBody(best.data, true);
-    if (best.data.id === 'jupiter') {
-      jupTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { jupTaps = 0; }, 1400);
-      if (jupTaps === 2) card.style.display = 'none';
-      if (jupTaps >= 3) { jupTaps = 0; jupBurst = 1.0; card.style.display = 'none'; unlockSecret('jupiter'); }
-    }
   }
 }
 
@@ -530,7 +552,7 @@ canvas.addEventListener('touchstart', e => {
 canvas.addEventListener('touchmove', e => {
   if (e.touches.length === 1 && dragY !== null) {
     const t0 = e.touches.item(0);
-    if (Math.hypot(t0.clientX - downX, t0.clientY - downY) > 8) moved = true;
+    if (Math.hypot(t0.clientX - downX, t0.clientY - downY) > 18) moved = true;
     tilt = Math.max(0.08, Math.min(1.2, tilt + (t0.clientY - dragY) * 0.005));
     yaw += (t0.clientX - dragX) * 0.006; dragX = t0.clientX; dragY = t0.clientY;
   } else if (e.touches.length === 2 && pinch && pinch > 10) {
@@ -539,6 +561,7 @@ canvas.addEventListener('touchmove', e => {
     if (d > 10 && isFinite(d / pinch)) { zoom = Math.max(0.55, Math.min(2.4, zoom * (d / pinch))); pinch = d; }
   }
 }, { passive: true });
+
 canvas.addEventListener('touchend', e => { if (!moved && dragX !== null && e.touches.length === 0) handleTap(downX, downY); dragX = dragY = pinch = null; });
 canvas.addEventListener('mousedown', e => { downX = dragX = e.clientX; downY = dragY = e.clientY; moved = false; });
 canvas.addEventListener('mousemove', e => {
