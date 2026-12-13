@@ -155,21 +155,126 @@
     #info-card { display: none; top: auto; bottom: 68px; left: 12px; right: 12px; width: auto; padding: 15px; max-height: 52vh; }
     .hint { display: none; }
   }
+  .view-drawer {
+    display: none; position: fixed; top: 62px; left: 14px; width: 255px; max-width: calc(100vw - 28px);
+    border-radius: 20px; padding: 12px; z-index: 60; animation: popIn 0.2s ease;
+  }
+  .view-drawer.open { display: block; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 11px; cursor: pointer; font-size: 12px; color: #e2e8f0; transition: 0.2s;
+  }
+  .toggle-row:hover { background: rgba(255,255,255,0.08); }
+  .toggle-pill {
+    width: 34px; height: 18px; border-radius: 20px; background: rgba(255,255,255,0.18);
+    position: relative; transition: 0.25s; flex-shrink: 0;
+  }
+  .toggle-pill::after {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+    border-radius: 50%; background: #fff; transition: 0.25s;
+  }
+  .toggle-row.on .toggle-pill { background: #38bdf8; }
+  .toggle-row.on .toggle-pill::after { left: 18px; }
+  .parade-btn {
+    margin-top: 6px; width: 100%; padding: 8px 10px; border-radius: 11px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(168,85,247,0.28));
+    border: 1px solid rgba(125,211,252,0.5); color: #e0f2fe; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .mag-prompt {
+    width: 100%; padding: 8px 11px; border-radius: 11px; margin-bottom: 8px; text-align: left;
+    background: rgba(45, 212, 191, 0.14); border: 1px dashed rgba(45, 212, 191, 0.55);
+    color: #99f6e4; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .mag-box {
+    display: none; background: rgba(45, 212, 191, 0.14); border-left: 3px solid #2dd4bf;
+    padding: 8px 11px; border-radius: 0 11px 11px 0; font-size: 11.8px; line-height: 1.4; color: #ccfbf1; margin-bottom: 8px;
+  }
+  .phys-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(255,255,255,0.05); border-radius: 11px; padding: 7px 10px; margin-bottom: 8px; font-size: 11px; color: #cbd5e1;
+  }
+  .weight-inp {
+    width: 44px; padding: 2px 5px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(0,0,0,0.35); color: #fff; font-size: 11px; text-align: center; outline: none;
+  }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 8px;
+    border-radius: 12px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+    color: #fff; font-size: 12.5px; cursor: pointer; transition: 0.2s;
+  }
+  .quiz-opt.ok { background: rgba(16,185,129,0.35); border-color: #10b981; }
+  .quiz-opt.bad { background: rgba(244,63,94,0.35); border-color: #f43f5e; }
+  .gloss-item {
+    border-left: 3px solid #818cf8; padding: 10px 12px; margin-bottom: 10px;
+    border-radius: 0 12px 12px 0; background: rgba(255,255,255,0.04); cursor: pointer; transition: 0.2s;
+  }
+  .gloss-item:hover, .gloss-item.active { background: rgba(99, 102, 241, 0.22); border-left-color: #38bdf8; }
+  .gloss-item b { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #38bdf8; margin-bottom: 4px; }
+  .gloss-item p { font-size: 12.2px; line-height: 1.42; color: #e2e8f0; }
+  .gloss-demo {
+    display: none; background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 16px; padding: 12px; margin-bottom: 12px; text-align: center;
+  }
+  #glossCanvas { width: 100%; height: 150px; border-radius: 10px; background: #030712; display: block; margin-bottom: 8px; }
+  .gloss-hint-bar {
+    position: sticky; bottom: -22px; background: rgba(15, 23, 42, 0.95); border-top: 1px solid rgba(129, 140, 248, 0.4);
+    padding: 9px 12px; margin: 10px -22px -22px; font-size: 11.5px; color: #93c5fd; text-align: center; border-radius: 0 0 24px 24px;
+  }
+  .inspect-btn {
+    width: 100%; margin-bottom: 9px; padding: 10px 12px; border-radius: 13px; border: 1px solid rgba(56, 189, 248, 0.65);
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(99, 102, 241, 0.35));
+    color: #e0f2fe; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: 0.2s;
+  }
+  .inspect-btn:hover { background: linear-gradient(135deg, rgba(14, 165, 233, 0.55), rgba(99, 102, 241, 0.55)); }
+  #inspect-view {
+    display: none; position: fixed; inset: 0; background: #020308; z-index: 65; overflow: hidden;
+  }
+  #inspectCanvas { display: block; width: 100vw; height: 100vh; }
+  .insp-top {
+    position: fixed; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 68; pointer-events: none;
+  }
+  .insp-top > * { pointer-events: auto; }
+  .insp-drawer {
+    display: none; position: fixed; top: 62px; right: 14px; width: 255px; max-width: calc(100vw - 28px);
+    border-radius: 20px; padding: 12px; z-index: 69; animation: popIn 0.2s ease;
+  }
+  .insp-drawer.open { display: block; }
+  .insp-card {
+    position: fixed; bottom: 68px; left: 14px; right: 14px; max-width: 440px; margin: 0 auto;
+    border-radius: 22px; padding: 15px 18px; z-index: 67; max-height: 36vh; overflow-y: auto;
+  }
+  .insp-card h3 { font-size: 17px; margin-bottom: 4px; color: #fff; }
+  .insp-card p { font-size: 12px; line-height: 1.42; color: #e2e8f0; margin-bottom: 6px; }
+  .layer-tag {
+    display: inline-block; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 600;
+    margin: 2px 4px 2px 0; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+  }
+
 </style>
 </head>
 <body>
 <div id="toast">✨ Секрет открыт!</div>
 <div class="top-controls">
   <button class="mob-toggle glass" id="mobMenu"><span></span><span></span><span></span></button>
-  <button class="pill-btn glass" id="eraBtn">⏳ Эпоха: Настоящее</button>
-  <button class="pill-btn glass playing" id="labelsBtn">🏷️ Имена</button>
+  <button class="pill-btn glass" id="eraBtn">⏳ Настоящее</button>
+  <button class="pill-btn glass" id="viewMenuBtn">🎛️ Слои ▾</button>
   <button class="pill-btn glass" id="musicBtn">🔇 Звук</button>
   <button class="pill-btn glass" id="guideBtn">?</button>
+</div>
+<div class="view-drawer glass" id="viewDrawer">
+  <div class="toggle-row on" id="tglLabels"><span>🏷️ Имена планет</span><div class="toggle-pill"></div></div>
+  <div class="toggle-row" id="tglFields"><span>🧲 Оси, поля и луны</span><div class="toggle-pill"></div></div>
+  <div class="toggle-row" id="tglHab"><span>🌱 Обитаемая зона</span><div class="toggle-pill"></div></div>
+  <div class="toggle-row" id="tglFocus"><span>🎯 Авто-фокус камеры</span><div class="toggle-pill"></div></div>
+  <div class="toggle-row on" id="tglConst" style="display:none;"><span>✨ Созвездия фона</span><div class="toggle-pill"></div></div>
+  <button class="parade-btn" id="paradeBtn">🪐 Парад планет</button>
 </div>
 <aside class="side-nav glass" id="sideNav">
   <div class="brand"><div class="brand-left"><div class="brand-dot"></div><span>COSMOS ATLAS</span></div></div>
   <button class="menu-action-btn" id="openStoryBtn"><span>📖 История нашей системы</span><span>→</span></button>
-  <button class="menu-action-btn gold" id="openAchBtn"><span id="achBtnLabel">🏆 Секреты (0/6)</span><span>→</span></button>
+  <button class="menu-action-btn" id="openQuizBtn"><span>🧠 Космическая викторина</span><span>→</span></button>
+  <button class="menu-action-btn" id="openGlossBtn"><span>📚 Словарь терминов</span><span>→</span></button>
+  <button class="menu-action-btn gold" id="openAchBtn"><span id="achBtnLabel">🏆 Секреты (0/7)</span><span>→</span></button>
   <input type="text" class="search-box" id="searchInput" placeholder="Поиск объекта...">
   <div class="planet-list" id="planetList"></div>
 </aside>
@@ -180,6 +285,13 @@
   <div class="hist-box" id="c-hist"></div>
   <div class="fact-box" id="c-fact"></div>
   <div class="joke-box" id="c-joke"></div>
+  <button class="inspect-btn" id="openInspectBtn">🔭 Исследовать вблизи (разрез и явления)</button>
+  <button class="mag-prompt" id="magPromptBtn">🧲 Узнать про магнитное поле и ось →</button>
+  <div class="mag-box" id="c-mag"></div>
+  <div class="phys-bar">
+    <span id="c-scale-txt">Масштаб: 1× Земли</span>
+    <span>Твой вес (<input type="number" class="weight-inp" id="userWeight" value="60" min="10" max="300"> кг): <b id="c-weight">60 кг</b></span>
+  </div>
   <button class="pluto-btn" id="plutoSaveBtn">👑 Вернуть статус 9-й планеты</button>
   <div class="stats">
     <div class="stat"><span>Возраст / Статус</span><b id="c-age"></b></div>
@@ -197,20 +309,39 @@
     <div class="era-step"><b>4. Наше время</b><p>Орбиты стабилизировались, на Земле появилась жизнь, а Сатурн украсил себя кольцами из разрушенного спутника Хризалиды.</p></div>
   </div>
 </div>
-<div id="guide-modal" class="modal-bg">
+<div id="guide-modal" class="modal-bg" style="display:flex;">
   <div class="modal-box glass">
-    <div class="card-head"><h2>🚀 Как пользоваться атласом</h2><button class="close-btn" id="closeGuideBtn">×</button></div>
-    <div class="guide-item"><span class="guide-ico">👆</span><div><b>Вращение и зум:</b> тяни одним пальцем для поворота, своди/разводи два пальца для приближения.</div></div>
-    <div class="guide-item"><span class="guide-ico">🪐</span><div><b>Досье планет:</b> нажми на любой объект в космосе или в меню, чтобы открыть его историю и характеристики.</div></div>
-    <div class="guide-item"><span class="guide-ico">⏳</span><div><b>Машина времени:</b> переключи эпоху сверху на «4,5 млрд лет назад», чтобы увидеть древние лавовые планеты и Тейю.</div></div>
-    <div class="guide-item"><span class="guide-ico">🏆</span><div><b>4 скрытых секрета:</b> ищи пасхалки (тройные тапы по гигантам, кнопка у Плутона и гости из прошлого) — за каждую откроется секретная история!</div></div>
-    <button class="primary-btn" id="startAtlasBtn">Понятно, поехали! 🌌</button>
+    <div class="card-head"><h2>🚀 Добро пожаловать в Cosmos Atlas</h2><button class="close-btn" id="closeGuideBtn">×</button></div>
+    <div class="guide-item"><span class="guide-ico">🪐</span><div><b>3D-космос и Машина времени:</b> вращай систему, приближай колесом/пальцами и переключай эпоху на <b>4,5 млрд лет назад</b>.</div></div>
+    <div class="guide-item"><span class="guide-ico">🔭</span><div><b>Детальный 3D-осмотр:</b> нажми <b>«Исследовать вблизи»</b> в карточке любой планеты или Солнца, чтобы увидеть разрез слоёв, солнечные пятна и магнитное поле в прошлом и настоящем.</div></div>
+    <div class="guide-item"><span class="guide-ico">🎛️</span><div><b>Умные слои:</b> включай обитаемую зону, силовые линии магнитосфер, оси наклона и <b>Парад планет</b>.</div></div>
+    <div class="guide-item"><span class="guide-ico">📚</span><div><b>Живой словарь и викторина:</b> нажимай на термины в словаре, чтобы смотреть <b>анимации процессов</b> и переходить к нужной планете.</div></div>
+    <div class="guide-item"><span class="guide-ico">🏆</span><div><b>7 скрытых секретов:</b> ищи пасхалки (тройные тапы по гигантам и Солнцу, кнопка у Плутона, комета, Тейя в прошлом и Парад планет).</div></div>
+    <button class="primary-btn" id="startGuideBtn">Начать исследование 🌌</button>
   </div>
 </div>
 <div id="ach-modal" class="modal-bg">
   <div class="modal-box glass">
     <div class="card-head"><h2>🏆 Бортовой журнал секретов</h2><button class="close-btn" id="closeAchBtn">×</button></div>
     <div id="achList"></div>
+  </div>
+</div>
+<div id="gloss-modal" class="modal-bg">
+  <div class="modal-box glass">
+    <div class="card-head"><h2>📚 Космический словарь</h2><button class="close-btn" id="closeGlossBtn">×</button></div>
+    <div class="gloss-demo" id="glossDemo">
+      <canvas id="glossCanvas" width="420" height="150"></canvas>
+      <div id="glossDemoCaption" style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;"></div>
+      <button class="primary-btn" id="glossGoPlanetBtn" style="margin-top:0;padding:8px 12px;font-size:12px;">🔭 Исследовать на планете →</button>
+    </div>
+    <div id="glossBody"></div>
+    <div class="gloss-hint-bar">💡 Подсказка: нажми на любой термин выше, чтобы увидеть живую анимацию процесса и перейти к нужной планете!</div>
+  </div>
+</div>
+<div id="quiz-modal" class="modal-bg">
+  <div class="modal-box glass">
+    <div class="card-head"><h2>🧠 Космическая викторина</h2><button class="close-btn" id="closeQuizBtn">×</button></div>
+    <div id="quizBody"></div>
   </div>
 </div>
 <div class="bottom-bar">
@@ -220,6 +351,39 @@
     <button class="btn glass" id="resetBtn">↺ Сброс</button>
   </div>
   <div class="hint glass">Клик — досье • Потяни — вращение • Колёсико — зум</div>
+</div>
+<div id="inspect-view">
+  <div class="insp-top">
+    <button class="pill-btn glass" id="exitInspectBtn">← К системе</button>
+    <div style="display:flex;gap:8px;">
+      <button class="pill-btn glass" id="inspEraBtn">⏳ Настоящее</button>
+      <button class="pill-btn glass" id="inspLayersBtn">🔬 Слои ▾</button>
+    </div>
+  </div>
+  <div class="insp-drawer glass" id="inspDrawer">
+    <div class="toggle-row on" id="tglInspAtmo"><span>🌪️ Атмосфера и пятна</span><div class="toggle-pill"></div></div>
+    <div class="toggle-row" id="tglInspCut"><span>🍰 Разрез (внутренние слои)</span><div class="toggle-pill"></div></div>
+    <div class="toggle-row" id="tglInspMag"><span>🧲 Магнитосфера и ветер</span><div class="toggle-pill"></div></div>
+  </div>
+  <div class="insp-card glass" id="inspCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 id="inspTitle">Солнце</h3>
+      <button class="close-btn" id="toggleInspCardBtn" style="width:26px;height:26px;font-size:15px;">−</button>
+    </div>
+    <div id="inspCardBody">
+      <p id="inspDesc"></p>
+      <div id="inspLayersTags" style="margin-bottom:6px;"></div>
+      <div class="mag-box" id="inspMagInfo" style="display:block;margin-bottom:0;"></div>
+    </div>
+  </div>
+  <div class="bottom-bar" style="z-index:68;">
+    <div class="btn-row">
+      <button class="btn glass" id="inspPauseBtn">⏸ Пауза</button>
+      <button class="btn glass" id="inspSpeedBtn">1× Скорость</button>
+      <button class="btn glass" id="inspResetBtn">↺ Сброс</button>
+    </div>
+  </div>
+  <canvas id="inspectCanvas"></canvas>
 </div>
 <canvas id="cosmos"></canvas>
 <script>
@@ -243,9 +407,27 @@ const comets = [
   { a: 2.8, sp: 0.006, rx: 470, rz: 190, inc: -0.45, color: '#a5f3fc' },
   { a: 5.1, sp: 0.007, rx: 410, rz: 165, inc: 0.25, color: '#bae6fd' }
 ];
-document.getElementById('labelsBtn').onclick = function() {
-  showLabels = !showLabels;
-  this.classList.toggle('playing', showLabels);
+let showFields = false, showHab = false, autoFocus = false, showConst = false, paradeActive = false;
+const viewDrawer = document.getElementById('viewDrawer');
+document.getElementById('viewMenuBtn').onclick = (e) => { e.stopPropagation(); viewDrawer.classList.toggle('open'); };
+function syncFieldCard() {
+  const cur = bodies.find(b => b.id === selectedId);
+  if (cur && card.style.display === 'block') selectBody(cur, true);
+}
+document.getElementById('tglLabels').onclick = function() { showLabels = !showLabels; this.classList.toggle('on', showLabels); };
+document.getElementById('tglFields').onclick = function() { showFields = !showFields; this.classList.toggle('on', showFields); syncFieldCard(); };
+document.getElementById('tglHab').onclick = function() { showHab = !showHab; this.classList.toggle('on', showHab); };
+document.getElementById('tglFocus').onclick = function() { autoFocus = !autoFocus; this.classList.toggle('on', autoFocus); };
+document.getElementById('tglConst').onclick = function() { showConst = !showConst; this.classList.toggle('on', showConst); };
+document.getElementById('magPromptBtn').onclick = () => {
+  showFields = true;
+  document.getElementById('tglFields').classList.add('on');
+  syncFieldCard();
+};
+document.getElementById('paradeBtn').onclick = () => {
+  paradeActive = true; viewDrawer.classList.remove('open');
+  unlockSecret('parade');
+  showToast('🪐 Запущен Парад планет! Нажми «Сброс» или потяни, чтобы вернуть орбиты.');
 };
 
 let audioCtx = null, isPlaying = false, chimeTimer = null;
@@ -329,23 +511,40 @@ const bodies = [
   { id: 'neptune', name: "Нептун", type: "Ледяной гигант", age: "4,50 млрд лет", desc: "Самая далёкая большая планета со сверхзвуковыми ветрами.", hist: "Мигрировал в пояс Койпера и силой захватил в плен карликовую планету Тритон.", fact: "Скорость ветров на Нептуне достигает 2100 км/ч.", joke: "Обиделся на выселение, похитил Тритон и устроил сквозняк.", pastName: "Ближний Нептун", pastAge: "До переезда на окраину", pastDesc: "Молодой ледяной гигант, живший ближе к Солнцу, чем Уран!", pastHist: "Позже Юпитер и Сатурн поменяли Нептун и Уран местами и вытолкнули в даль.", pastFact: "В ту эпоху спутник Тритон ещё был свободной планетой в поясе Койпера.", pastJoke: "Ещё не успел никого похитить и не знает, что его выселят на самый край.", diam: "49 244 км", temp: "-201 °C", year: "165 лет • 16 спутн.", orb: 505, r: 21, sp: 0.0024, a: 0.2, color: "#3b82f6", glow: "rgba(59,130,246,0.65)", tex: texMap.neptune, pastTex: texMap.neptune },
   { id: 'pluto', name: "Плутон", type: "Карликовая планета", age: "4,50 млрд лет", desc: "Крупнейший мир пояса Койпера с гигантским ледяным сердцем.", hist: "76 лет считался 9-й планетой, пока в 2006 году его не перевели в карликовые.", fact: "Меньше Луны и кружится со спутником Хароном вокруг общей точки.", joke: "Официальный изгой: выгнали из клуба планет, но он нарисовал себе сердечко.", pastName: "Молодой Плутон", pastAge: "Наравне со всеми", pastDesc: "Один из тысяч ледяных зародышей в густом первичном поясе Койпера.", pastHist: "Миграция Нептуна вытолкнула Плутон на вытянутую наклонную орбиту.", pastFact: "В те времена никто ещё не делил планеты на «большие» и «карликовые».", pastJoke: "Пока не знает, что через 4,5 млрд лет его обидят астрономы на Земле.", diam: "2 376 км", temp: "-229 °C", year: "248 лет • 5 спутн.", orb: 560, r: 9.5, sp: 0.0018, a: 4.1, color: "#fbcfe8", glow: "rgba(244,114,182,0.55)", tex: texMap.moon, pastTex: texMap.moon }
 ];
-const stars = Array.from({length: 550}, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.25, a: Math.random() * 0.75 + 0.2, p: Math.random() * 6.28, sparkle: Math.random() > 0.91, c: ['#ffffff', '#bae6fd', '#fde047', '#fed7aa', '#e9d5ff', '#a5f3fc'][Math.floor(Math.random() * 6)] }));
+const physExtra = {
+  sun: { g: 27.9, ratio: "109× больше Земли", tiltDeg: 7.2, magStrength: 1.4, mag: "Мощнейшее запутанное магнитное поле, каждые 11 лет меняющее полюса и вызывающее солнечные вспышки.", pastMag: "Сверхсильное поле молодого Солнца порождало гигантские корональные выбросы." },
+  mercury: { g: 0.38, ratio: "2,6× меньше Земли", tiltDeg: 0.03, magStrength: 0.25, mag: "Слабое магнитное поле (около 1% от земного) — остаток частично жидкого железного ядра. Ось почти вертикальна (0,03°).", pastMag: "В молодости ядро было полностью жидким, и поле было заметно сильнее." },
+  venus: { g: 0.9, ratio: "0,95× Земли", tiltDeg: 177.3, magStrength: 0, mag: "Собственного магнитного поля почти нет: Венера вращается слишком медленно (и в обратную сторону, наклон 177°), чтобы запустить динамо-эффект.", pastMag: "До торможения ударом Венера вращалась быстрее и могла иметь магнитный щит." },
+  earth: { g: 1.0, ratio: "1× (эталон)", tiltDeg: 23.4, magStrength: 1.0, mag: "Мощное динамо-поле создаётся конвекцией жидкого железного внешнего ядра. Наклон оси 23,4° дарит нам смену времён года.", pastMag: "Магнитный щит только формировался — раскалённая кора и ядро переживали удар Тейи." },
+  mars: { g: 0.38, ratio: "1,9× меньше Земли", tiltDeg: 25.2, magStrength: 0.05, mag: "Глобального поля больше нет: ядро остыло 4 млрд лет назад, остались лишь намагниченные участки древней коры. Ось 25,2°.", pastMag: "В древности у Марса работало мощное магнитное поле, защищавшее его плотную атмосферу и океаны!" },
+  jupiter: { g: 2.53, ratio: "11× больше Земли", tiltDeg: 3.1, magStrength: 2.2, mag: "Самая гигантская магнитосфера среди планет (в 20 000 раз мощнее земной!), создаваемая океаном металлического водорода. Наклон оси всего 3,1°.", pastMag: "Уже при формировании Юпитер обладал колоссальным магнитным полем." },
+  saturn: { g: 1.06, ratio: "9,1× больше Земли", tiltDeg: 26.7, magStrength: 1.5, mag: "Сильное симметричное магнитное поле из слоя металлического водорода. Наклон оси 26,7° позволяет видеть кольца под разными углами.", pastMag: "Мощное поле Сатурна существовало задолго до появления его ледяных колец." },
+  uranus: { g: 0.89, ratio: "4× больше Земли", tiltDeg: 97.8, magStrength: 1.1, mag: "Уникальная аномалия: Уран катится «лёжа на боку» (97,8°), а его магнитная ось смещена от центра на треть радиуса и наклонена на 59°!", pastMag: "До столкновения с ледяной протопланетой Уран вращался вертикально." },
+  neptune: { g: 1.14, ratio: "3,9× больше Земли", tiltDeg: 28.3, magStrength: 1.1, mag: "Магнитная ось наклонена на 47° к оси вращения и сильно смещена — поле генерируется в проводящем водно-аммиачном слое.", pastMag: "Формировался ближе к Солнцу, но уже обладал сложным ледяным динамо-полем." },
+  pluto: { g: 0.06, ratio: "5,4× меньше Земли", tiltDeg: 119.6, magStrength: 0, mag: "Собственного магнитного поля не обнаружено: крошечное ядро слишком холодное. Вращается с наклоном оси 120°.", pastMag: "Молодой ледяной зародыш без магнитосферы." },
+  moon: { g: 0.165, ratio: "3,7× меньше Земли", tiltDeg: 6.7, magStrength: 0, mag: "Сегодня магнитного поля нет — ядро Луны остыло миллиарды лет назад.", pastMag: "Сразу после рождения Луна была близко к Земле и имела собственное слабое динамо-поле." },
+  theia: { g: 0.35, ratio: "2,1× меньше Земли", tiltDeg: 18, magStrength: 0.4, mag: "Железное ядро Тейи создавало магнитное поле, которое после столкновения сольётся с ядром Земли и усилит её щит!", pastMag: "Железное ядро Тейи через миг сольётся с ядром Прото-Земли!" }
+};
+const stars = Array.from({length: 950}, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.9 + 0.35, a: Math.random() * 0.8 + 0.25, p: Math.random() * 6.28, sparkle: Math.random() > 0.84, c: ['#ffffff', '#bae6fd', '#fde047', '#fed7aa', '#e9d5ff', '#a5f3fc'][Math.floor(Math.random() * 6)] }));
 const milkyWay = Array.from({length: 450}, () => ({ u: (Math.random() - 0.5) * 1.8, v: (Math.random() + Math.random() - 1) * 0.16, r: Math.random() * 1.3 + 0.2, a: Math.random() * 0.65 + 0.15, p: Math.random() * 6.28, c: ['#e0f2fe', '#f3e8ff', '#fef9c3', '#ffffff'][Math.floor(Math.random() * 4)] }));
 const asteroids = Array.from({length: 420}, (_, idx) => { const isKuiper = idx > 160 && idx <= 260, isProto = idx > 260; return { isProto, orb: isProto ? (65 + Math.random() * 510) : (isKuiper ? (530 + Math.random() * 45) : (252 + (Math.random() - 0.5) * 20)), a: Math.random() * 6.28, sp: (isKuiper ? 0.0016 : 0.007) + Math.random() * 0.003, y: (Math.random() - 0.5) * (isProto ? 18 : (isKuiper ? 14 : 7)), s: Math.random() * 2.4 + 0.8, rot: Math.random() * 6.28, rotSp: (Math.random() - 0.5) * 0.04, shade: ['#94a3b8', '#cbd5e1', '#a8a29e', '#78716c'][Math.floor(Math.random() * 4)] }; });
 
 const secretsData = {
-  saturn: { title: "✨ Предел Роша (Сатурн)", hint: "Как открыть: найди Сатурн (жёлтая планета с кольцами) и быстро нажми 3 раза прямо по его кольцам.", story: "Тайна ледяной короны: 150 млн лет назад ледяной спутник Хризалида подошёл слишком близко к Сатурну. Гравитация гиганта разорвала его в клочья, а миллиарды осколков выстроились в кольца с тёмной щелью Кассини." },
-  jupiter: { title: "🌪️ Вечный шторм (Юпитер)", hint: "Как открыть: найди Юпитер (самая большая полосатая планета) и быстро нажми на него 3 раза подряд.", story: "Секрет Большого Красного Пятна: этот гигантский ураган бушует уже больше 350 лет. Внутри него легко поместилась бы вся Земля, а скорость ветра достигает 430 км/ч!" },
-  theia: { title: "💥 Свидетель Большого ДТП", hint: "Как открыть: нажми сверху на кнопку «⏳ Эпоха: Настоящее» (станет 4,5 млрд лет назад), найди Землю и нажми на оранжевую планету Тейю, которая летит прямо за ней.", story: "Рождение близнецов: за долю секунды до столкновения планета Тейя размером с Марс летит наперерез Прото-Земле. Удар подарит Земле магнитный щит, а из обломков родится Луна." },
-   pluto: { title: "👑 Справедливость для Плутона", hint: "Как открыть: открой левое меню (☰), выбери в самом низу «Плутон» и нажми в его карточке розовую кнопку «👑 Вернуть статус 9-й планеты».", story: "Реванш изгоя: в 2006 году астрономы вычеркнули Плутон из списка больших планет, но для миллионов людей он навсегда остался 9-й планетой с огромным ледяным сердцем." },
-  comet: { title: "☄️ Охотник за кометами", hint: "Как открыть: поймай (нажми на) летящую комету с длинным голубым хвостом в глубоком космосе.", story: "Ледяной странник из облака Оорта: кометы состоят из замёрзших газов и пыли. Приближаясь к Солнцу, они испаряются, а солнечный ветер всегда сдувает их хвост строго в сторону от звезды!" },
-  sunflare: { title: "☀️ Корональный выброс", hint: "Как открыть: быстро нажми 3 раза подряд прямо по Солнцу.", story: "Ярость звезды: на Солнце произошла мощнейшая магнитная вспышка! Потоки заряженных частиц устремились в космос — на Земле это вызовет ярчайшие полярные сияния." }
+  saturn: { title: "✨ Предел Роша (Сатурн)", hint: "Как открыть: в «Настоящем» нажми 3 раза подряд по кольцам Сатурна (появится счётчик 1/3 → 2/3 → 3/3).", story: "Тайна ледяной короны: 150 млн лет назад ледяной спутник Хризалида подошёл слишком близко к Сатурну. Гравитация гиганта разорвала его в клочья, а миллиарды осколков выстроились в кольца с тёмной щелью Кассини." },
+  jupiter: { title: "🌪️ Вечный шторм (Юпитер)", hint: "Как открыть: нажми 3 раза подряд по Юпитеру (счётчик 1/3 → 2/3 → 3/3) — Красное Пятно разбушуется!", story: "Секрет Большого Красного Пятна: этот гигантский ураган бушует уже больше 350 лет. Внутри него легко поместилась бы вся Земля, а скорость ветра достигает 430 км/ч!" },
+  theia: { title: "💥 Свидетель Большого ДТП", hint: "Как открыть: включи сверху «⏳ Настоящее» → «🔥 4,5 млрд» и нажми 1 раз на оранжевую планету Тейю рядом с Землёй.", story: "Рождение близнецов: за долю секунды до столкновения планета Тейя размером с Марс летит наперерез Прото-Земле. Удар подарит Земле магнитный щит, а из обломков родится Луна." },
+  pluto: { title: "👑 Справедливость для Плутона", hint: "Как открыть: выбери «Плутон» в списке планет и нажми 1 раз в его карточке кнопку «👑 Вернуть статус 9-й планеты».", story: "Реванш изгоя: в 2006 году астрономы вычеркнули Плутон из списка больших планет, но для миллионов людей он навсегда остался 9-й планетой с огромным ледяным сердцем." },
+  comet: { title: "☄️ Охотник за кометами", hint: "Как открыть: нажми 1 раз на любую пролетающую комету с длинным голубым хвостом в космосе.", story: "Ледяной странник из облака Оорта: кометы состоят из замёрзших газов и пыли. Приближаясь к Солнцу, они испаряются, а солнечный ветер всегда сдувает их хвост строго в сторону от звезды!" },
+  sunflare: { title: "☀️ Корональный выброс", hint: "Как открыть: нажми 3 раза подряд по Солнцу в центре системы (счётчик 1/3 → 2/3 → 3/3).", story: "Ярость звезды: на Солнце произошла мощнейшая магнитная вспышка! Потоки заряженных частиц устремились в космос — на Земле это вызовет ярчайшие полярные сияния." }
+  ,parade: { title: "🪐 Великий парад планет", hint: "Как открыть: открой сверху «🎛️ Слои ▾» и нажми кнопку «🪐 Парад планет».", story: "Космический строй: редчайшее выравнивание, когда все планеты Солнечной системы выстраиваются по одну сторону от Солнца. В следующий раз такой большой парад можно будет наблюдать только через столетия!" }
+
 };
+
 const unlockedSecrets = new Set();
 function unlockSecret(key) {
   if (!secretsData[key] || unlockedSecrets.has(key)) return;
   unlockedSecrets.add(key);
-  document.getElementById('achBtnLabel').textContent = `🏆 Секреты (${unlockedSecrets.size}/6)`;
+  document.getElementById('achBtnLabel').textContent = `🏆 Секреты (${unlockedSecrets.size}/7)`;
   showToast(`🏆 Открыт секрет: ${secretsData[key].title}!`);
   if (isPlaying) playBell(659.25);
   renderAchievements();
@@ -382,9 +581,11 @@ document.getElementById('openAchBtn').onclick = () => { renderAchievements(); ac
 document.getElementById('closeAchBtn').onclick = () => { achModal.style.display = 'none'; };
 document.getElementById('guideBtn').onclick = () => { guideModal.style.display = 'flex'; };
 document.getElementById('closeGuideBtn').onclick = () => { guideModal.style.display = 'none'; };
-document.getElementById('startAtlasBtn').onclick = () => { guideModal.style.display = 'none'; };
-if (!sessionStorage.getItem('atlasGuideShown')) { guideModal.style.display = 'flex'; sessionStorage.setItem('atlasGuideShown', '1'); }
-
+const startGuideBtn = document.getElementById('startGuideBtn') || document.getElementById('startAtlasBtn');
+if (startGuideBtn) {
+  startGuideBtn.onclick = () => { guideModal.style.display = 'none'; };
+}
+guideModal.style.display = 'flex';
 document.getElementById('plutoSaveBtn').onclick = () => {
   plutoBoost = 1.0; card.style.display = 'none';
   unlockSecret('pluto');
@@ -392,12 +593,185 @@ document.getElementById('plutoSaveBtn').onclick = () => {
 
 document.getElementById('eraBtn').onclick = function() {
   isPast = !isPast;
-  this.textContent = isPast ? '🔥 4,5 млрд лет назад' : '⏳ Эпоха: Настоящее';
+  this.textContent = isPast ? '🔥 4,5 млрд' : '⏳ Настоящее';
   this.classList.toggle('active-amber', isPast);
   renderList(document.getElementById('searchInput').value);
   const cur = bodies.find(b => b.id === selectedId);
   if (cur) selectBody(cur, card.style.display === 'block');
 };
+
+const quizModal = document.getElementById('quiz-modal');
+const quizQuestions = [
+  { q: "Какая планета вращается «лёжа на боку» (наклон оси 98°)?", opts: ["Сатурн", "Уран", "Нептун"], a: 1 },
+  { q: "Почему древний Марс потерял свои океаны и атмосферу?", opts: ["Улетел дальше от Солнца", "Остыло ядро и исчезло магнитное поле", "Его притянул Юпитер"], a: 1 },
+  { q: "Как образовалась Луна согласно ведущей научной гипотезе?", opts: ["Захвачена из пояса Койпера", "Столкновение Земли с протопланетой Тейей", "Оторвалась от Солнца"], a: 1 },
+  { q: "Были ли у Сатурна кольца 4,5 миллиарда лет назад?", opts: ["Да, ещё больше", "Нет, они появились позже из спутника Хризалиды", "Только одно кольцо"], a: 1 },
+  { q: "Куда всегда направлен хвост кометы?", opts: ["Против движения кометы", "Строго от Солнца (под действием солнечного ветра)", "В сторону Юпитера"], a: 1 },
+  { q: "Какая планета вращается в обратную сторону (Солнце там встаёт на западе)?", opts: ["Венера", "Меркурий", "Марс"], a: 0 }
+];
+let qIdx = 0, qScore = 0;
+function renderQuiz() {
+  const box = document.getElementById('quizBody');
+  if (qIdx >= quizQuestions.length) {
+    box.innerHTML = `<p class="desc" style="font-size:15px">🎉 Викторина пройдена! Твой результат: <b>${qScore} из ${quizQuestions.length}</b>.</p><button class="primary-btn" id="restartQuiz">Пройти ещё раз 🔄</button>`;
+    document.getElementById('restartQuiz').onclick = () => { qIdx = 0; qScore = 0; renderQuiz(); };
+    return;
+  }
+  const item = quizQuestions[qIdx];
+  box.innerHTML = `<div class="badge">Вопрос ${qIdx + 1} из ${quizQuestions.length}</div><p class="desc" style="font-size:14px;font-weight:600">${item.q}</p>` +
+    item.opts.map((o, i) => `<button class="quiz-opt" data-i="${i}">${o}</button>`).join('');
+  box.querySelectorAll('.quiz-opt').forEach(btn => {
+    btn.onclick = () => {
+      const pick = Number(btn.dataset.i);
+      box.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+      if (pick === item.a) { btn.classList.add('ok'); qScore++; if (isPlaying) playBell(659.25); }
+      else { btn.classList.add('bad'); box.querySelectorAll('.quiz-opt')[item.a].classList.add('ok'); }
+      setTimeout(() => { qIdx++; renderQuiz(); }, 950);
+    };
+  });
+}
+document.getElementById('openQuizBtn').onclick = () => { qIdx = 0; qScore = 0; renderQuiz(); quizModal.style.display = 'flex'; sideNav.classList.remove('open'); };
+document.getElementById('closeQuizBtn').onclick = () => { quizModal.style.display = 'none'; };
+const glossModal = document.getElementById('gloss-modal');
+const glossaryTerms = [
+  { term: "Планеты земной группы", planet: "earth", anim: "terrestrial", cap: "Каменная кора, плотная мантия и металлическое ядро (Меркурий, Венера, Земля, Марс).", def: "Четыре внутренние планеты Солнечной системы. Имеют твёрдую поверхность, высокую плотность и малое число спутников." },
+  { term: "Газовые гиганты", planet: "jupiter", anim: "gasgiant", cap: "Мощные облачные пояса и океан жидкого металлического водорода внутри (Юпитер, Сатурн).", def: "Огромные планеты из водорода и гелия без твёрдой поверхности — атмосфера плавно переходит в жидкий металлический водород." },
+  { term: "Ледяные гиганты", planet: "uranus", anim: "icegiant", cap: "Горячая ледяная мантия из воды, аммиака и метана под сине-бирюзовой атмосферой (Уран, Нептун).", def: "Далёкие планеты, в недрах которых под газовой оболочкой скрывается плотная мантия из «льдов» — воды, аммиака и метана." },
+  { term: "Протопланета (Удар Тейи)", planet: "earth", anim: "theia", cap: "Касательное столкновение Прото-Земли и Тейи выбросило на орбиту кольцо обломков — будущую Луну.", def: "Крупный «зародыш» планеты размером с Луну или Марс из ранней Солнечной системы. Пример — древняя Тейя." },
+  { term: "Предел Роша и резонанс колец", planet: "saturn", anim: "roche", cap: "Приливные силы Сатурна разрывают подошедший слишком близко ледяной спутник в кольцо обломков.", def: "Критическое расстояние до планеты, ближе которого спутник разрывается гравитацией. Так родились кольца Сатурна, а резонанс Мимаса вычистил щель Кассини." },
+  { term: "Обитаемая зона (Зона Златовласки)", planet: "earth", anim: "habitable", cap: "Зелёная полоса вокруг звезды, где температура позволяет воде оставаться жидкой.", def: "Область вокруг звезды, где вода на поверхности планеты не замерзает в лёд и не выкипает в пар." },
+  { term: "Геодинамо (магнитосфера)", planet: "earth", anim: "magneto", cap: "Магнитный щит планеты отклоняет потоки заряженных частиц солнечного ветра.", def: "Создание магнитного поля за счёт вращения жидкого проводящего ядра (расплавленного железа у Земли или металлического водорода у Юпитера)." },
+  { term: "Ретроградное вращение", planet: "venus", anim: "retro", cap: "Венера вращается по часовой стрелке — в обратную сторону относительно большинства планет.", def: "Вращение планеты вокруг своей оси в сторону, противоположную движению вокруг Солнца. На Венере Солнце встаёт на западе." },
+  { term: "Корональный выброс массы", planet: "sun", anim: "flare", cap: "Магнитная петля на Солнце разрывается и выбрасывает облако раскалённой плазмы в космос.", def: "Мощный выброс облака плазмы и магнитного поля из солнечной короны, вызывающий полярные сияния на Земле." },
+  { term: "Солнечный ветер и кометы", planet: "sun", anim: "comet", cap: "Поток частиц от Солнца всегда сдувает газовый хвост кометы строго в сторону от звезды.", def: "Поток заряженных частиц от Солнца (400–750 км/с), формирующий хвосты комет при их приближении к звезде." },
+  { term: "Пояс Койпера и карликовые планеты", planet: "pluto", anim: "kuiper", cap: "Ледяной пояс за орбитой Нептуна, где кружатся Плутон и тысячи малых ледяных тел.", def: "Обширная область ледяных объектов за орбитой Нептуна (30–55 а.е. от Солнца), где находится карликовая планета Плутон." }
+];
+
+let activeGlossAnim = null, glossTargetPlanet = 'earth', glossAnimId = null, glossT = 0;
+const gCanvas = document.getElementById('glossCanvas'), gCtx = gCanvas.getContext('2d');
+
+function runGlossAnim() {
+  if (glossModal.style.display !== 'flex' || !activeGlossAnim) return;
+  glossT += 0.03;
+  const w = gCanvas.width, h = gCanvas.height, cx = w * 0.5, cy = h * 0.5;
+  gCtx.fillStyle = '#030712'; gCtx.fillRect(0, 0, w, h);
+
+  if (activeGlossAnim === 'roche') {
+    gCtx.fillStyle = '#fde047'; gCtx.beginPath(); gCtx.arc(cx - 80, cy, 28, 0, 6.28); gCtx.fill();
+    gCtx.strokeStyle = 'rgba(244,63,94,0.6)'; gCtx.setLineDash([4, 4]);
+    gCtx.beginPath(); gCtx.arc(cx - 80, cy, 68, -0.8, 0.8); gCtx.stroke(); gCtx.setLineDash([]);
+    const phase = (glossT * 0.35) % 1;
+    const mx = (cx + 120) - phase * 135;
+    if (phase < 0.5) {
+      gCtx.fillStyle = '#bae6fd'; gCtx.beginPath(); gCtx.arc(mx, cy, 10, 0, 6.28); gCtx.fill();
+    } else {
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * 6.28 + glossT * 2;
+        const rad = 42 + (i % 4) * 6;
+        gCtx.fillStyle = '#e0f2fe';
+        gCtx.beginPath(); gCtx.arc(cx - 80 + Math.cos(ang) * rad, cy + Math.sin(ang) * rad * 0.38, 2.2, 0, 6.28); gCtx.fill();
+      }
+    }
+  } else if (activeGlossAnim === 'magneto') {
+    gCtx.fillStyle = '#38bdf8'; gCtx.beginPath(); gCtx.arc(cx + 30, cy, 22, 0, 6.28); gCtx.fill();
+    gCtx.strokeStyle = 'rgba(45,212,191,0.75)'; gCtx.lineWidth = 1.6;
+    [38, 54].forEach(rM => {
+      gCtx.beginPath(); gCtx.ellipse(cx + 30, cy, rM * 1.3, rM * 0.75, 0, 0, 6.28); gCtx.stroke();
+    });
+    for (let i = 0; i < 18; i++) {
+      const px = ((glossT * 90 + i * 25) % w);
+      const dy = (i - 9) * 14;
+      const dist = Math.hypot(px - (cx + 30), dy);
+      const bend = dist < 85 ? (dy >= 0 ? 1 : -1) * (85 - dist) * 0.65 : 0;
+      gCtx.fillStyle = '#fbbf24'; gCtx.beginPath(); gCtx.arc(px, cy + dy + bend, 2.2, 0, 6.28); gCtx.fill();
+    }
+  } else if (activeGlossAnim === 'theia') {
+    const p = (glossT * 0.4) % 1;
+    gCtx.fillStyle = '#38bdf8'; gCtx.beginPath(); gCtx.arc(cx + 20, cy, 24, 0, 6.28); gCtx.fill();
+    if (p < 0.65) {
+      const tx = (cx - 130) + (p / 0.65) * 135;
+      gCtx.fillStyle = '#f97316'; gCtx.beginPath(); gCtx.arc(tx, cy - 12, 14, 0, 6.28); gCtx.fill();
+    } else {
+      const boom = (p - 0.65) / 0.35;
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * 6.28 + glossT;
+        gCtx.fillStyle = '#fed7aa';
+        gCtx.beginPath(); gCtx.arc(cx + 20 + Math.cos(a) * (32 + boom * 24), cy + Math.sin(a) * (16 + boom * 12), 2.5, 0, 6.28); gCtx.fill();
+      }
+    }
+  } else if (activeGlossAnim === 'habitable') {
+    gCtx.fillStyle = '#fbbf24'; gCtx.beginPath(); gCtx.arc(45, cy, 26, 0, 6.28); gCtx.fill();
+    gCtx.fillStyle = 'rgba(16,185,129,0.28)'; gCtx.fillRect(155, 0, 95, h);
+    gCtx.fillStyle = '#6ee7b7'; gCtx.font = '11px sans-serif'; gCtx.fillText('Жидкая вода', 168, 20);
+    gCtx.fillStyle = '#a8a29e'; gCtx.beginPath(); gCtx.arc(105, cy, 7, 0, 6.28); gCtx.fill();
+    gCtx.fillStyle = '#38bdf8'; gCtx.beginPath(); gCtx.arc(202, cy + Math.sin(glossT * 2) * 18, 10, 0, 6.28); gCtx.fill();
+    gCtx.fillStyle = '#f43f5e'; gCtx.beginPath(); gCtx.arc(310, cy, 8, 0, 6.28); gCtx.fill();
+  } else if (activeGlossAnim === 'retro') {
+    gCtx.fillStyle = '#38bdf8'; gCtx.beginPath(); gCtx.arc(cx - 80, cy, 24, 0, 6.28); gCtx.fill();
+    gCtx.strokeStyle = '#38bdf8'; gCtx.lineWidth = 2;
+    gCtx.beginPath(); gCtx.arc(cx - 80, cy, 34, -glossT * 2, -glossT * 2 + 1.8); gCtx.stroke();
+    gCtx.fillStyle = '#fff'; gCtx.font = '11px sans-serif'; gCtx.fillText('Земля (обычно)', cx - 118, cy + 52);
+
+    gCtx.fillStyle = '#facc15'; gCtx.beginPath(); gCtx.arc(cx + 80, cy, 24, 0, 6.28); gCtx.fill();
+    gCtx.strokeStyle = '#f43f5e'; gCtx.lineWidth = 2;
+    gCtx.beginPath(); gCtx.arc(cx + 80, cy, 34, glossT * 1.2, glossT * 1.2 + 1.8); gCtx.stroke();
+    gCtx.fillStyle = '#fda4af'; gCtx.fillText('Венера (обратно)', cx + 38, cy + 52);
+  } else if (activeGlossAnim === 'flare' || activeGlossAnim === 'comet') {
+    gCtx.fillStyle = '#fbbf24'; gCtx.beginPath(); gCtx.arc(60, cy, 30, 0, 6.28); gCtx.fill();
+    const ang = Math.sin(glossT) * 0.55;
+    const kx = 60 + Math.cos(ang) * 210, ky = cy + Math.sin(ang) * 110;
+    const grad = gCtx.createLinearGradient(kx, ky, kx + Math.cos(ang) * 85, ky + Math.sin(ang) * 85);
+    grad.addColorStop(0, '#7dd3fc'); grad.addColorStop(1, 'rgba(56,189,248,0)');
+    gCtx.strokeStyle = grad; gCtx.lineWidth = 7; gCtx.lineCap = 'round';
+    gCtx.beginPath(); gCtx.moveTo(kx, ky); gCtx.lineTo(kx + Math.cos(ang) * 85, ky + Math.sin(ang) * 85); gCtx.stroke();
+    gCtx.fillStyle = '#fff'; gCtx.beginPath(); gCtx.arc(kx, ky, 4.5, 0, 6.28); gCtx.fill();
+  } else {
+    // Внутреннее строение (ядро / мантия / кора)
+    const layers = activeGlossAnim === 'terrestrial' ? ['#fbbf24', '#ea580c', '#38bdf8'] : (activeGlossAnim === 'gasgiant' ? ['#fef08a', '#38bdf8', '#fb923c'] : ['#cbd5e1', '#0284c7', '#22d3ee']);
+    [48, 32, 16].forEach((rad, i) => {
+      gCtx.fillStyle = layers[2 - i];
+      gCtx.beginPath(); gCtx.arc(cx, cy, rad + Math.sin(glossT * 3 + i) * 1.5, 0, 6.28); gCtx.fill();
+    });
+  }
+  glossAnimId = requestAnimationFrame(runGlossAnim);
+}
+
+const glossBox = document.getElementById('glossBody');
+glossaryTerms.forEach(item => {
+  const div = document.createElement('div');
+  div.className = 'gloss-item';
+  div.innerHTML = `<b><span>${item.term}</span><span style="font-size:11px;color:#93c5fd;">▶ Смотреть</span></b><p>${item.def}</p>`;
+  div.onclick = () => {
+    glossBox.querySelectorAll('.gloss-item').forEach(el => el.classList.remove('active'));
+    div.classList.add('active');
+    activeGlossAnim = item.anim;
+    glossTargetPlanet = item.planet;
+    document.getElementById('glossDemo').style.display = 'block';
+    document.getElementById('glossDemoCaption').textContent = item.cap;
+    document.getElementById('gloss-modal').querySelector('.modal-box').scrollTop = 0;
+    cancelAnimationFrame(glossAnimId);
+    runGlossAnim();
+  };
+  glossBox.appendChild(div);
+});
+document.getElementById('openGlossBtn').onclick = () => { glossModal.style.display = 'flex'; sideNav.classList.remove('open'); };
+document.getElementById('closeGlossBtn').onclick = () => { glossModal.style.display = 'none'; cancelAnimationFrame(glossAnimId); };
+document.getElementById('glossGoPlanetBtn').onclick = () => {
+  glossModal.style.display = 'none';
+  cancelAnimationFrame(glossAnimId);
+  const target = bodies.find(b => b.id === glossTargetPlanet) || bodies[0];
+  selectBody(target, true);
+  if (typeof openInspector === 'function') openInspector(target);
+};
+
+
+function updateWeightCalc() {
+  const pe = physExtra[selectedId] || physExtra.earth;
+  const w = Math.max(1, Number(document.getElementById('userWeight').value) || 60);
+  document.getElementById('c-scale-txt').textContent = `Размер: ${pe.ratio}`;
+  document.getElementById('c-weight').textContent = `${(w * pe.g).toFixed(1)} кг`;
+}
+document.getElementById('userWeight').oninput = updateWeightCalc;
 
 function renderList(f = '') {
   listEl.innerHTML = '';
@@ -423,6 +797,17 @@ function selectBody(b, show = true) {
   document.getElementById('c-hist').textContent = '🌌 ' + (isPast ? b.pastHist : b.hist);
   document.getElementById('c-fact').textContent = '💡 ' + (isPast ? b.pastFact : b.fact);
   document.getElementById('c-joke').textContent = '🪐 ' + (isPast ? b.pastJoke : b.joke);
+  const pe = physExtra[b.id] || physExtra.earth;
+  const magPrompt = document.getElementById('magPromptBtn'), magBox = document.getElementById('c-mag');
+  if (showFields) {
+    magPrompt.style.display = 'none';
+    magBox.style.display = 'block';
+    magBox.textContent = '🧲 ' + (isPast ? pe.pastMag : pe.mag);
+  } else {
+    magPrompt.style.display = 'block';
+    magBox.style.display = 'none';
+  }
+  updateWeightCalc();
   document.getElementById('plutoSaveBtn').style.display = (b.id === 'pluto') ? 'block' : 'none';
   document.getElementById('c-age').textContent = isPast ? b.pastAge : b.age;
   document.getElementById('c-diam').textContent = b.diam;
@@ -436,7 +821,7 @@ document.getElementById('searchInput').oninput = e => renderList(e.target.value)
 document.getElementById('pauseBtn').onclick = e => { paused = !paused; e.target.textContent = paused ? '▶ Пуск' : '⏸ Пауза'; };
 const speeds = [1, 2.5, 0.3]; let sIdx = 0;
 document.getElementById('speedBtn').onclick = e => { sIdx = (sIdx + 1) % speeds.length; speedMult = speeds[sIdx]; e.target.textContent = speedMult + '× Скорость'; };
-document.getElementById('resetBtn').onclick = () => { tilt = 0.28; yaw = 0; roll = isMob ? -0.55 : -0.32; zoom = isMob ? 0.92 : 1.32; };
+document.getElementById('resetBtn').onclick = () => { paradeActive = false; tilt = 0.28; yaw = 0; roll = isMob ? -0.55 : -0.32; zoom = isMob ? 0.92 : 1.32; };
 selectBody(bodies.at(0), !isMob);
 function project(x, y, z) {
   const x1 = x * Math.cos(yaw) - z * Math.sin(yaw), z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
@@ -522,10 +907,67 @@ function drawSphere(it) {
   ctx.restore();
 
   if (showRings) drawRingHalf(true);
+  if (showFields) {
+    const pe = physExtra[data.id] || { tiltDeg: 0, magStrength: 0 };
+    const axisRad = (pe.tiltDeg * Math.PI) / 180;
+    const axisLen = r * 1.65;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(roll + axisRad);
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.78)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(0, -axisLen); ctx.lineTo(0, axisLen); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(0, -axisLen, 2.5, 0, 6.28); ctx.fill();
+
+    let magStr = pe.magStrength || 0;
+    if (data.id === 'mars') magStr = isPast ? 1.1 : 0.08;
+    if (data.id === 'earth') magStr = isPast ? 0.35 : 1.0;
+       if (magStr > 0.1) {
+      const magTilt = (data.id === 'uranus' ? 0.95 : (data.id === 'neptune' ? 0.75 : 0.18));
+      ctx.rotate(magTilt);
+      ctx.lineWidth = 2.2;
+      [1.55, 2.15].forEach(mScale => {
+        const rxM = r * mScale * Math.min(1.45, Math.sqrt(magStr));
+        const ryM = r * 1.25;
+        // Северное полушарие поля (красное)
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+        ctx.beginPath(); ctx.ellipse(-rxM * 0.45, 0, rxM * 0.55, ryM, 0, -Math.PI * 0.48, 0); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(rxM * 0.45, 0, rxM * 0.55, ryM, 0, Math.PI, Math.PI * 1.48); ctx.stroke();
+        // Южное полушарие поля (синее)
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.beginPath(); ctx.ellipse(-rxM * 0.45, 0, rxM * 0.55, ryM, 0, 0, Math.PI * 0.48); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(rxM * 0.45, 0, rxM * 0.55, ryM, 0, Math.PI * 0.52, Math.PI); ctx.stroke();
+      });
+      if (r > 10) {
+        ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#fda4af'; ctx.fillText('N', 0, -r * 1.38);
+        ctx.fillStyle = '#7dd3fc'; ctx.fillText('S', 0, r * 1.48);
+      }
+    }
+    ctx.restore();
+
+    if (data.id === 'jupiter') {
+      [1.55, 1.85, 2.2].forEach((distM, idx) => {
+        const ma = time * (2.6 - idx * 0.5) + idx * 2.1;
+        const mx = x + Math.cos(ma) * r * distM, my = y + Math.sin(ma) * r * distM * 0.35;
+        ctx.fillStyle = idx === 1 ? '#bae6fd' : '#fef08a';
+        ctx.beginPath(); ctx.arc(mx, my, Math.max(1.8, r * 0.08), 0, 6.28); ctx.fill();
+      });
+    }
+    if (data.id === 'saturn' && !isPast) {
+      const ta = time * 1.4;
+      const tx = x + Math.cos(ta) * r * 2.55, ty = y + Math.sin(ta) * r * 2.55 * 0.35;
+      ctx.fillStyle = '#fdba74';
+      ctx.beginPath(); ctx.arc(tx, ty, Math.max(2.2, r * 0.11), 0, 6.28); ctx.fill();
+    }
+  }
 }
 
 function handleTap(cx, cy) {
-  sideNav.classList.remove('open');
+  sideNav.classList.remove('open'); viewDrawer.classList.remove('open');
   let best = null, bestScore = Infinity, bestDist = 0;
   for (let i = drawnItems.length - 1; i >= 0; i--) {
     const it = drawnItems[i];
@@ -550,39 +992,44 @@ function handleTap(cx, cy) {
       showToast('☄️ Вы поймали ледяную комету из облака Оорта!');
       return;
     }
-    if (best.data.id === 'sun') {
+        if (best.data.id === 'sun') {
       sunTaps++; saturnTaps = 0; jupTaps = 0;
-      clearTimeout(tapTimer); tapTimer = setTimeout(() => { sunTaps = 0; }, 3000);
+      clearTimeout(tapTimer); tapTimer = setTimeout(() => { sunTaps = 0; }, 4500);
       sunBurst = Math.max(sunBurst, 0.35 * sunTaps);
-      if (sunTaps === 3) { sunTaps = 0; sunBurst = 1.0; unlockSecret('sunflare'); }
-      else showToast(`☀️ Солнечная активность (${sunTaps}/3)...`);
+      if (sunTaps < 3) {
+        showToast(`☀️ Солнечная активность (${sunTaps}/3)...`);
+      } else {
+        sunTaps = 0; sunBurst = 1.0;
+        showToast('☀️ Солнечная вспышка (3/3)!');
+        setTimeout(() => unlockSecret('sunflare'), 1100);
+      }
       return;
     }
     if (best.data.id === 'saturn' && !isPast && bestDist > best.r + 2) {
       saturnTaps++; jupTaps = 0; sunTaps = 0;
-      clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 3000);
+      clearTimeout(tapTimer); tapTimer = setTimeout(() => { saturnTaps = 0; }, 4500);
       ringBurst = Math.max(ringBurst, 0.32 * saturnTaps);
       card.style.display = 'none';
       if (saturnTaps < 3) {
         showToast(`✨ Резонанс колец Сатурна (${saturnTaps}/3)...`);
       } else {
         saturnTaps = 0; ringBurst = 1.0;
-        unlockSecret('saturn');
-        showToast('✨ Предел Роша: ледяные кольца Сатурна вошли в резонанс!');
+        showToast('✨ Резонанс колец (3/3) — Предел Роша!');
+        setTimeout(() => unlockSecret('saturn'), 1100);
       }
       return;
     }
     if (best.data.id === 'jupiter') {
       jupTaps++; saturnTaps = 0; sunTaps = 0;
-      clearTimeout(tapTimer); tapTimer = setTimeout(() => { jupTaps = 0; }, 3000);
+      clearTimeout(tapTimer); tapTimer = setTimeout(() => { jupTaps = 0; }, 4500);
       jupBurst = Math.max(jupBurst, 0.35 * jupTaps);
       card.style.display = 'none';
       if (jupTaps < 3) {
         showToast(`🌪️ Усиление шторма Юпитера (${jupTaps}/3)...`);
       } else {
         jupTaps = 0; jupBurst = 1.0;
-        unlockSecret('jupiter');
-        setTimeout(() => selectBody(best.data, true), 1500);
+        showToast('🌪️ Мегашторм Юпитера (3/3)!');
+        setTimeout(() => { unlockSecret('jupiter'); selectBody(best.data, true); }, 1300);
       }
       return;
     }
@@ -599,7 +1046,7 @@ canvas.addEventListener('touchmove', e => {
     const t0 = e.touches.item(0);
     if (Math.hypot(t0.clientX - downX, t0.clientY - downY) > 28) moved = true;
     tilt = Math.max(0.08, Math.min(1.2, tilt + (t0.clientY - dragY) * 0.005));
-    yaw += (t0.clientX - dragX) * 0.006; dragX = t0.clientX; dragY = t0.clientY;
+    yaw += (t0.clientX - dragX) * 0.006; dragX = t0.clientX; dragY = t0.clientY; paradeActive = false;
   } else if (e.touches.length === 2 && pinch && pinch > 10) {
     const t0 = e.touches.item(0), t1 = e.touches.item(1);
     const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
@@ -613,13 +1060,14 @@ canvas.addEventListener('mousemove', e => {
   if (dragY !== null) {
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) moved = true;
     tilt = Math.max(0.08, Math.min(1.2, tilt + (e.clientY - dragY) * 0.004));
-    yaw += (e.clientX - dragX) * 0.005; dragX = e.clientX; dragY = e.clientY;
+    yaw += (e.clientX - dragX) * 0.005; dragX = e.clientX; dragY = e.clientY; paradeActive = false;
   }
 });
 canvas.addEventListener('mouseup', e => { if (!moved && dragX !== null) handleTap(e.clientX, e.clientY); dragX = dragY = null; });
 canvas.addEventListener('wheel', e => { zoom = Math.max(0.55, Math.min(2.4, zoom - e.deltaY * 0.001)); }, { passive: true });
 function render() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (window.inspectOpen) { requestAnimationFrame(render); return; }
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   W = window.innerWidth; H = window.innerHeight;
   if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) { canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -651,6 +1099,111 @@ function render() {
     }
   });
   ctx.globalAlpha = 1;
+      if (showConst) {
+    const projectSky = (az, el) => {
+      const x = Math.cos(el) * Math.cos(az);
+      const y = -Math.sin(el);
+      const z = Math.cos(el) * Math.sin(az);
+
+      const x1 = x * Math.cos(yaw) - z * Math.sin(yaw);
+      const z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
+      const yr = y * Math.cos(tilt) - z1 * Math.sin(tilt);
+      const zr = y * Math.sin(tilt) + z1 * Math.cos(tilt);
+
+      if (zr <= 0.1) return { front: false };
+
+      const fov = isMob ? 0.65 : 0.78;
+      const sx = W * 0.5 + (x1 / (zr + 0.4)) * W * fov;
+      const sy = H * 0.5 + (yr / (zr + 0.4)) * H * fov;
+
+      return { x: sx, y: sy, front: sx > -100 && sx < W + 100 && sy > -100 && sy < H + 100 };
+    };
+
+    const consts = [
+      // 1. ОВЕН (+)
+      { name: "Овен", li: 2, pts: [[-3.06,0.16],[-2.98,0.18],[-2.92,0.26],[-2.81,0.21],[-2.77,0.12]], stars: [{ i: 2, n: "Хамаль" }] },
+      // 2. ТЕЛЕЦ (+)
+      { name: "Телец", li: 2, pts: [[-2.62,-0.12],[-2.54,-0.15],[-2.59,-0.21],[-2.48,-0.20],[-2.39,-0.22],[-2.33,-0.16],null,[-2.48,-0.20],[-2.43,-0.26]], stars: [{ i: 2, n: "Альдебаран" }] },
+      // 3. БЛИЗНЕЦЫ (две чёткие параллельные фигуры братьев — не похожи на Деву)
+      { name: "Близнецы", li: 0, pts: [[-2.14,0.34],[-2.11,0.23],[-2.12,0.11],[-2.16,0.03],null,[-2.11,0.23],[-1.98,0.22],null,[-1.96,0.33],[-1.98,0.22],[-1.97,0.10],[-1.93,0.02]], stars: [{ i: 0, n: "Кастор" }, { i: 6, n: "Поллукс" }] },
+      // 4. РАК (+)
+      { name: "Рак", li: 1, pts: [[-1.50,-0.08],[-1.49,-0.17],[-1.48,-0.24],[-1.56,-0.31],null,[-1.48,-0.24],[-1.39,-0.30]], stars: [{ i: 6, n: "Акубенс" }] },
+      // 5. ЛЕВ (отзеркален вправо + плавные изгибы гривы и шеи)
+      { name: "Лев", li: 2, pts: [[-1.12,0.16],[-1.14,0.24],[-0.98,0.26],[-0.92,0.18],[-1.02,0.15],[-1.12,0.16],null,[-1.14,0.24],[-1.18,0.29],[-1.15,0.34],[-1.09,0.35],[-1.06,0.31]], stars: [{ i: 3, n: "Регул" }, { i: 0, n: "Денебола" }] },
+      // 6. ДЕВА (вытянута в длину, изящная горизонтальная форма)
+      { name: "Дева", li: 2, pts: [[-0.68,-0.15],[-0.56,-0.17],[-0.44,-0.16],[-0.32,-0.18],[-0.20,-0.15],null,[-0.56,-0.17],[-0.52,-0.24],[-0.38,-0.25],[-0.26,-0.23]], stars: [{ i: 7, n: "Спика" }] },
+      // 7. ВЕСЫ (только верхнее коромысло с левой чашей и правой ножкой — без нижнего треугольника)
+      { name: "Весы", li: 1, pts: [[0.02,0.14],[0.09,0.22],[0.18,0.26],[0.27,0.21],[0.09,0.22],null,[0.27,0.21],[0.24,0.11]], stars: [{ i: 2, n: "Зубенэшамали" }, { i: 3, n: "Зубенэльгенуби" }] },
+      // 8. СКОРПИОН (+)
+      { name: "Скорпион", li: 6, pts: [[0.44,-0.11],[0.50,-0.16],null,[0.42,-0.18],[0.50,-0.16],null,[0.44,-0.24],[0.50,-0.16],[0.58,-0.20],[0.63,-0.29],[0.64,-0.38],[0.71,-0.43],[0.79,-0.41],[0.81,-0.35]], stars: [{ i: 8, n: "Антарес" }, { i: 13, n: "Шаула" }] },
+      // 9. СТРЕЛЕЦ (поднят выше по небу, чтобы сразу находился и не терялся за планетами!)
+      { name: "Стрелец", li: 4, pts: [[1.08,0.48],[1.14,0.42],[1.21,0.43],[1.23,0.50],null,[1.21,0.43],[1.20,0.35],[1.27,0.34],[1.30,0.41],[1.36,0.49],[1.41,0.54],null,[1.30,0.41],[1.37,0.39]], stars: [{ i: 6, n: "Каус Аустралис" }, { i: 9, n: "Нунки" }] },
+      // 10. КОЗЕРОГ (больше звёзд и плавных изгибов + длинная правая палка)
+      { name: "Козерог", li: 2, pts: [[1.50,-0.16],[1.60,-0.18],[1.70,-0.17],[1.79,-0.14],[1.85,-0.07],null,[1.50,-0.16],[1.55,-0.22],[1.61,-0.26],[1.68,-0.27],[1.74,-0.23],[1.79,-0.14]], stars: [{ i: 4, n: "Денеб Альгеди" }] },
+      // 11. ВОДОЛЕЙ (больше звёзд и волнистых изгибов)
+      { name: "Водолей", li: 2, pts: [[2.00,0.17],[2.04,0.24],[2.09,0.26],[2.14,0.21],[2.19,0.25],[2.24,0.21],[2.29,0.15]], stars: [{ i: 2, n: "Садальсууд" }] },
+      // 12. РЫБЫ (БЕЗ замкнутых фигур! Две открытые изящные дуги с разветвлениями на концах)
+      { name: "Рыбы", li: 6, pts: [[2.46,0.02],[2.50,-0.03],[2.55,-0.02],null,[2.50,-0.03],[2.58,-0.08],[2.67,-0.12],[2.76,-0.14],[2.82,-0.07],[2.85,0.01],[2.89,0.06],null,[2.85,0.01],[2.81,0.05]], stars: [{ i: 7, n: "Альриша" }, { i: 1, n: "Западная Рыба" }] },
+      // 13. БОЛЬШАЯ МЕДВЕДИЦА
+      { name: "Большая Медведица", li: 3, pts: [[-1.92,0.62],[-1.76,0.59],[-1.60,0.60],[-1.46,0.55],[-1.26,0.57],[-1.22,0.45],[-1.40,0.44],[-1.46,0.55]], stars: [{ i: 4, n: "Дубхе" }, { i: 0, n: "Алькаид" }] },
+      // 14. КАССИОПЕЯ (левый нижний пик чуть приподнят для симметрии)
+      { name: "Кассиопея", li: 2, pts: [[0.55,0.36],[0.68,0.45],[0.81,0.40],[0.94,0.45],[1.07,0.36]], stars: [{ i: 1, n: "Шедар" }, { i: 3, n: "Рукбах" }] },
+      // 15. ОРИОН (без лишнего треугольника, вытянут по вертикали, пояс + щит)
+      { name: "Орион", li: 1, pts: [[1.20,-0.14],[1.22,-0.22],[1.24,-0.29],[1.28,-0.36],[1.31,-0.37],[1.34,-0.38],[1.38,-0.28],[1.24,-0.29],null,[1.28,-0.36],[1.25,-0.48],[1.23,-0.60],null,[1.34,-0.38],[1.36,-0.49],[1.38,-0.60],null,[1.38,-0.28],[1.45,-0.26],[1.50,-0.30],[1.51,-0.36],[1.47,-0.41]], stars: [{ i: 2, n: "Бетельгейзе" }, { i: 12, n: "Ригель" }] }
+    ];
+    consts.forEach((c, ci) => {
+      const proj = c.pts.map(p => p ? projectSky(p[0], p[1]) : null);
+      const labelPt = proj[c.li];
+      if (!labelPt || !labelPt.front) return;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)'; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      let penDown = false;
+      proj.forEach(p => {
+        if (!p || !p.front) { penDown = false; return; }
+        if (!penDown) { ctx.moveTo(p.x, p.y); penDown = true; }
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+
+      proj.forEach((p, idx) => {
+        if (!p || !p.front) return;
+        const twinkle = 0.75 + 0.25 * Math.sin(time * 3.5 + ci + idx);
+        ctx.fillStyle = `rgba(224, 242, 254, ${twinkle})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, 6.28); ctx.fill();
+      });
+
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.85)';
+      ctx.fillText(c.name, labelPt.x, labelPt.y - 14);
+
+      ctx.font = '9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.88)';
+      c.stars.forEach(st => {
+        const sp = proj[st.i];
+        if (sp && sp.front) ctx.fillText('★ ' + st.n, sp.x, sp.y - 6);
+      });
+    });
+  }
+
+  if (showHab) {
+    const habIn = isPast ? 108 : 150, habOut = isPast ? 158 : 196;
+    for (let rHab = habIn; rHab <= habOut; rHab += 8) {
+      ctx.beginPath(); let st = false;
+      for (let a = 0; a <= 6.35; a += 0.08) {
+        const pt = project(Math.cos(a) * rHab, 0, Math.sin(a) * rHab);
+        if (pt) { if (!st) { ctx.moveTo(pt.x, pt.y); st = true; } else ctx.lineTo(pt.x, pt.y); }
+      }
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.32)'; ctx.lineWidth = 7; ctx.stroke();
+    }
+    const lblPt = project(0, 0, (habIn + habOut) * 0.5);
+    if (lblPt) {
+      ctx.font = '600 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#6ee7b7';
+      ctx.fillText('🌱 Обитаемая зона', lblPt.x, lblPt.y - 6);
+    }
+  }
 
   bodies.forEach(b => {
     if (!b.orb) return; ctx.beginPath(); let st = false;
@@ -664,7 +1217,15 @@ function render() {
 
   const list = [];
   bodies.forEach(b => {
-    if (!paused) b.a += b.sp * speedMult;
+        if (paradeActive && b.orb) {
+      b.a += (0.35 - b.a) * 0.04;
+    } else if (!paused) {
+      b.a += b.sp * speedMult;
+    }
+    if (autoFocus && b.id === selectedId && b.orb) {
+      const targetYaw = -b.a - Math.PI * 0.5;
+      yaw += Math.atan2(Math.sin(targetYaw - yaw), Math.cos(targetYaw - yaw)) * 0.05;
+    }
     const wx = Math.cos(b.a) * b.orb, wz = Math.sin(b.a) * b.orb, pt = project(wx, 0, wz);
     if (pt) {
       list.push({ data: b, x: pt.x, y: pt.y, r: b.r * pt.scale, depth: pt.depth, wx, wz });
@@ -737,6 +1298,12 @@ function render() {
         ctx.textAlign = 'center';
         ctx.fillStyle = it.data.id === 'theia' ? '#fed7aa' : 'rgba(226, 232, 240, 0.9)';
         ctx.fillText(label, it.x, it.y + it.r + 14);
+      if (autoFocus && it.data.id === selectedId && !it.data.isSun) {
+        const boxR = it.r + 8;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(it.x, it.y, boxR, 0, 6.28); ctx.stroke();
+      }
+
       }
     }
   });
@@ -752,6 +1319,301 @@ function render() {
 
   requestAnimationFrame(render);
 
+}
+// === ДЕТАЛЬНЫЙ 3D-ОСМОТР ПЛАНЕТЫ (ИНСПЕКТОР) ===
+window.inspectOpen = false;
+const inspectView = document.getElementById('inspect-view');
+const iCanvas = document.getElementById('inspectCanvas'), iCtx = iCanvas.getContext('2d');
+let inspBody = bodies[0], inspZoom = 1, inspSpin = 0, inspTilt = 0.25;
+let inspPaused = false, inspSpeed = 1, inspCut = false, inspMag = false, inspAtmo = true;
+let inspDragX = null, inspDragY = null, inspPinch = null, inspCardMin = false;
+
+const layersData = {
+  sun: [
+    { n: "Ядро (15 млн °C)", r: 0.28, col: "#ffffff" },
+    { n: "Зона лучистого переноса", r: 0.58, col: "#fde047" },
+    { n: "Конвективная зона", r: 0.86, col: "#f97316" },
+    { n: "Фотосфера (5 500 °C)", r: 1.0, col: "#ea580c" }
+  ],
+  mercury: [
+    { n: "Железное ядро (85% радиуса)", r: 0.78, col: "#fef08a" },
+    { n: "Силикатная мантия", r: 0.94, col: "#c2410c" },
+    { n: "Кратерная каменная кора", r: 1.0, col: "#78716c" }
+  ],
+  venus: [
+    { n: "Железо-никелевое ядро", r: 0.50, col: "#fde047" },
+    { n: "Горячая каменная мантия", r: 0.93, col: "#ea580c" },
+    { n: "Базальтовая кора и облака", r: 1.0, col: "#eab308" }
+  ],
+  earth: [
+    { n: "Твёрдое внутреннее ядро", r: 0.22, col: "#ffffff" },
+    { n: "Жидкое внешнее ядро (динамо)", r: 0.52, col: "#facc15" },
+    { n: "Вязкая силикатная мантия", r: 0.94, col: "#dc2626" },
+    { n: "Земная кора и океаны", r: 1.0, col: "#2563eb" }
+  ],
+  mars: [
+    { n: "Остывшее железо-серное ядро", r: 0.48, col: "#fb923c" },
+    { n: "Силикатная мантия", r: 0.92, col: "#9a3412" },
+    { n: "Базальтовая кора", r: 1.0, col: "#e11d48" }
+  ],
+  jupiter: [
+    { n: "Каменно-ледяное ядро", r: 0.18, col: "#e2e8f0" },
+    { n: "Металлический водород", r: 0.76, col: "#38bdf8" },
+    { n: "Жидкий молекулярный водород", r: 0.93, col: "#fdba74" },
+    { n: "Аммиачные облака и штормы", r: 1.0, col: "#c2410c" }
+  ],
+  saturn: [
+    { n: "Каменно-ледяное ядро", r: 0.22, col: "#e2e8f0" },
+    { n: "Металлический водород", r: 0.62, col: "#7dd3fc" },
+    { n: "Молекулярный водород и гелий", r: 0.93, col: "#fef08a" },
+    { n: "Облака и ледяные кольца", r: 1.0, col: "#ca8a04" }
+  ],
+  uranus: [
+    { n: "Каменное ядро", r: 0.24, col: "#cbd5e1" },
+    { n: "Ледяная мантия (вода, метан)", r: 0.80, col: "#0284c7" },
+    { n: "Метановая атмосфера", r: 1.0, col: "#22d3ee" }
+  ],
+  neptune: [
+    { n: "Каменно-ледяное ядро", r: 0.25, col: "#cbd5e1" },
+    { n: "Водно-аммиачный океан", r: 0.80, col: "#1d4ed8" },
+    { n: "Штормовая метановая атмосфера", r: 1.0, col: "#3b82f6" }
+  ],
+  pluto: [
+    { n: "Крупное каменное ядро", r: 0.68, col: "#94a3b8" },
+    { n: "Подлёдный океан / водяной лёд", r: 0.92, col: "#bae6fd" },
+    { n: "Азотно-метановая ледяная кора", r: 1.0, col: "#fbcfe8" }
+  ]
+};
+
+function updateInspectCard() {
+  const b = inspBody;
+  const pe = physExtra[b.id] || physExtra.earth;
+  const lList = layersData[b.id] || layersData.earth;
+  document.getElementById('inspTitle').textContent = (isPast ? b.pastName : b.name) + (isPast ? ' (4,5 млрд лет назад)' : '');
+  document.getElementById('inspDesc').textContent = isPast ? b.pastHist : b.hist;
+  document.getElementById('inspLayersTags').innerHTML = lList.map(l => `<span class="layer-tag" style="border-color:${l.col};color:${l.col};">● ${l.n}</span>`).join('');
+  document.getElementById('inspMagInfo').textContent = '🧲 ' + (isPast ? pe.pastMag : pe.mag);
+  document.getElementById('inspEraBtn').textContent = isPast ? '🔥 4,5 млрд' : '⏳ Настоящее';
+  document.getElementById('inspEraBtn').classList.toggle('active-amber', isPast);
+}
+
+window.openInspector = function(b) {
+  inspBody = b || bodies.find(x => x.id === selectedId) || bodies[0];
+  window.inspectOpen = true;
+  inspZoom = 1; inspTilt = 0.25; inspPaused = false; inspSpeed = 1;
+  document.getElementById('inspPauseBtn').textContent = '⏸ Пауза';
+  document.getElementById('inspSpeedBtn').textContent = '1× Скорость';
+  updateInspectCard();
+  inspectView.style.display = 'block';
+  renderInspect();
+};
+
+document.getElementById('openInspectBtn').onclick = () => openInspector();
+document.getElementById('exitInspectBtn').onclick = () => { window.inspectOpen = false; inspectView.style.display = 'none'; };
+document.getElementById('inspLayersBtn').onclick = e => { e.stopPropagation(); document.getElementById('inspDrawer').classList.toggle('open'); };
+document.getElementById('tglInspAtmo').onclick = function() { inspAtmo = !inspAtmo; this.classList.toggle('on', inspAtmo); };
+document.getElementById('tglInspCut').onclick = function() { inspCut = !inspCut; this.classList.toggle('on', inspCut); };
+document.getElementById('tglInspMag').onclick = function() { inspMag = !inspMag; this.classList.toggle('on', inspMag); };
+document.getElementById('inspEraBtn').onclick = () => {
+  isPast = !isPast;
+  document.getElementById('eraBtn').textContent = isPast ? '🔥 4,5 млрд' : '⏳ Настоящее';
+  document.getElementById('eraBtn').classList.toggle('active-amber', isPast);
+  updateInspectCard();
+  const cur = bodies.find(b => b.id === selectedId);
+  if (cur) selectBody(cur, card.style.display === 'block');
+};
+document.getElementById('inspPauseBtn').onclick = e => { inspPaused = !inspPaused; e.target.textContent = inspPaused ? '▶ Пуск' : '⏸ Пауза'; };
+const iSpeeds = [1, 2.5, 0.3]; let iSpIdx = 0;
+document.getElementById('inspSpeedBtn').onclick = e => { iSpIdx = (iSpIdx + 1) % iSpeeds.length; inspSpeed = iSpeeds[iSpIdx]; e.target.textContent = inspSpeed + '× Скорость'; };
+document.getElementById('inspResetBtn').onclick = () => { inspZoom = 1; inspTilt = 0.25; inspCut = false; document.getElementById('tglInspCut').classList.remove('on'); };
+document.getElementById('toggleInspCardBtn').onclick = function() {
+  inspCardMin = !inspCardMin;
+  document.getElementById('inspCardBody').style.display = inspCardMin ? 'none' : 'block';
+  this.textContent = inspCardMin ? '+' : '−';
+};
+iCanvas.addEventListener('mousedown', e => { inspDragX = e.clientX; inspDragY = e.clientY; document.getElementById('inspDrawer').classList.remove('open'); });
+iCanvas.addEventListener('mousemove', e => {
+  if (inspDragX !== null) {
+    inspSpin += (e.clientX - inspDragX) * 0.006;
+    inspTilt = Math.max(-0.8, Math.min(0.8, inspTilt + (e.clientY - inspDragY) * 0.005));
+    inspDragX = e.clientX; inspDragY = e.clientY;
+  }
+});
+iCanvas.addEventListener('mouseup', () => { inspDragX = inspDragY = null; });
+iCanvas.addEventListener('wheel', e => { inspZoom = Math.max(0.65, Math.min(2.1, inspZoom - e.deltaY * 0.001)); }, { passive: true });
+iCanvas.addEventListener('touchstart', e => {
+  document.getElementById('inspDrawer').classList.remove('open');
+  if (e.touches.length === 1) { inspDragX = e.touches[0].clientX; inspDragY = e.touches[0].clientY; }
+  else if (e.touches.length === 2) { inspDragX = null; inspPinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+}, { passive: true });
+iCanvas.addEventListener('touchmove', e => {
+  if (e.touches.length === 1 && inspDragX !== null) {
+    inspSpin += (e.touches[0].clientX - inspDragX) * 0.007;
+    inspTilt = Math.max(-0.8, Math.min(0.8, inspTilt + (e.touches[0].clientY - inspDragY) * 0.006));
+    inspDragX = e.touches[0].clientX; inspDragY = e.touches[0].clientY;
+  } else if (e.touches.length === 2 && inspPinch) {
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    if (d > 10) { inspZoom = Math.max(0.65, Math.min(2.1, inspZoom * (d / inspPinch))); inspPinch = d; }
+  }
+}, { passive: true });
+iCanvas.addEventListener('touchend', () => { inspDragX = inspDragY = inspPinch = null; });
+
+function renderInspect() {
+  if (!window.inspectOpen) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const w = window.innerWidth, h = window.innerHeight;
+  if (iCanvas.width !== Math.floor(w * dpr) || iCanvas.height !== Math.floor(h * dpr)) { iCanvas.width = Math.floor(w * dpr); iCanvas.height = Math.floor(h * dpr); }
+  iCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  if (!inspPaused) {
+    time += 0.016 * inspSpeed;
+    const dir = inspBody.id === 'venus' ? -1 : 1;
+    inspSpin += 0.004 * inspSpeed * dir;
+  }
+
+  const cx = w * 0.5, cy = h * (isMob ? 0.36 : 0.40);
+  const baseR = Math.min(w, h) * (isMob ? 0.25 : 0.23) * inspZoom;
+
+  const bg = iCtx.createRadialGradient(cx, cy, baseR * 0.3, cx, cy, Math.max(w, h) * 0.85);
+  bg.addColorStop(0, isPast ? '#3b0f04' : '#0f1d4a');
+  bg.addColorStop(1, '#020308');
+  iCtx.fillStyle = bg; iCtx.fillRect(0, 0, w, h);
+
+  stars.slice(0, 320).forEach(s => {
+    iCtx.fillStyle = s.c; iCtx.globalAlpha = 0.45 + 0.35 * Math.sin(time * 2.5 + s.p);
+    iCtx.beginPath(); iCtx.arc(s.x * w, s.y * h, s.r, 0, 6.28); iCtx.fill();
+  });
+  iCtx.globalAlpha = 1;
+
+  const glow = iCtx.createRadialGradient(cx, cy, baseR * 0.85, cx, cy, baseR * 1.55);
+  glow.addColorStop(0, isPast && inspBody.pastTex === texMap.lava ? 'rgba(249,115,22,0.75)' : inspBody.glow);
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  iCtx.fillStyle = glow; iCtx.beginPath(); iCtx.arc(cx, cy, baseR * 1.55, 0, 6.28); iCtx.fill();
+
+  if (inspBody.isSun && inspAtmo) {
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * 6.28 + time * 0.35;
+      const pHeight = baseR * (0.22 + 0.1 * Math.sin(time * 3 + i * 2));
+      iCtx.save(); iCtx.translate(cx, cy); iCtx.rotate(ang);
+      iCtx.strokeStyle = 'rgba(251, 146, 60, 0.78)'; iCtx.lineWidth = 4;
+      iCtx.beginPath(); iCtx.arc(baseR * 0.98, 0, pHeight, -Math.PI * 0.45, Math.PI * 0.45); iCtx.stroke();
+      iCtx.restore();
+    }
+  }
+
+  const showRings = inspBody.hasRings && !isPast;
+  const drawInspRings = (front) => {
+    iCtx.save(); iCtx.translate(cx, cy); iCtx.rotate(-0.18 + inspTilt * 0.3);
+    const rt = Math.max(0.18, Math.abs(Math.sin(inspTilt)) * 0.65 + 0.15);
+    const sA = front ? 0 : Math.PI, eA = front ? Math.PI : Math.PI * 2;
+    [{ rx: 1.38, w: 0.12, c: 'rgba(253,230,138,0.75)' }, { rx: 1.65, w: 0.22, c: 'rgba(254,240,138,0.88)' }, { rx: 1.98, w: 0.14, c: 'rgba(226,205,155,0.62)' }].forEach(rg => {
+      iCtx.strokeStyle = rg.c; iCtx.lineWidth = baseR * rg.w;
+      iCtx.beginPath(); iCtx.ellipse(0, 0, baseR * rg.rx, baseR * rg.rx * rt, 0, sA, eA); iCtx.stroke();
+    });
+    iCtx.restore();
+  };
+  if (showRings) drawInspRings(false);
+
+  const activeTex = (isPast && inspBody.pastTex) ? inspBody.pastTex : inspBody.tex;
+  iCtx.save(); iCtx.beginPath(); iCtx.arc(cx, cy, baseR, 0, 6.28); iCtx.clip();
+  const sp = ((inspSpin % 1) + 1) % 1, tW = baseR * 4, tH = baseR * 2, ox = cx - baseR - sp * (tW / 2);
+  iCtx.drawImage(activeTex, ox, cy - baseR, tW, tH);
+  iCtx.drawImage(activeTex, ox + tW / 2, cy - baseR, tW, tH);
+
+  if (inspAtmo) {
+    if (inspBody.isSun) {
+      const spots = [{ a: 0.2, y: -0.22, r: 0.11 }, { a: 0.45, y: 0.18, r: 0.14 }, { a: 0.72, y: -0.1, r: 0.09 }, { a: 0.9, y: 0.28, r: 0.12 }];
+      spots.forEach(pt => {
+        const sx = cx - baseR + (((pt.a + sp) % 1) * baseR * 2);
+        const sy = cy + pt.y * baseR;
+        iCtx.fillStyle = 'rgba(124, 45, 18, 0.75)';
+        iCtx.beginPath(); iCtx.ellipse(sx, sy, baseR * pt.r * 1.3, baseR * pt.r, 0.2, 0, 6.28); iCtx.fill();
+        iCtx.fillStyle = '#290d05';
+        iCtx.beginPath(); iCtx.ellipse(sx, sy, baseR * pt.r * 0.65, baseR * pt.r * 0.5, 0.2, 0, 6.28); iCtx.fill();
+      });
+    } else if (inspBody.id === 'earth' && !isPast) {
+      const aur = iCtx.createLinearGradient(cx, cy - baseR, cx, cy - baseR * 0.68);
+      aur.addColorStop(0, 'rgba(52, 211, 153, 0.85)'); aur.addColorStop(1, 'rgba(52, 211, 153, 0)');
+      iCtx.fillStyle = aur; iCtx.fillRect(cx - baseR * 0.6, cy - baseR, baseR * 1.2, baseR * 0.32);
+    } else if (inspBody.id === 'jupiter') {
+      const jx = cx - baseR + (((0.45 + sp) % 1) * baseR * 2);
+      iCtx.fillStyle = '#dc2626';
+      iCtx.beginPath(); iCtx.ellipse(jx, cy + baseR * 0.26, baseR * 0.26, baseR * 0.15, 0, 0, 6.28); iCtx.fill();
+      iCtx.strokeStyle = '#fed7aa'; iCtx.lineWidth = 3; iCtx.stroke();
+    }
+  }
+
+  if (!inspBody.isSun) {
+    const sh = iCtx.createRadialGradient(cx - baseR * 0.35, cy - baseR * 0.25, baseR * 0.2, cx, cy, baseR * 1.05);
+    sh.addColorStop(0, 'rgba(255,255,255,0.14)'); sh.addColorStop(0.6, 'rgba(0,0,0,0.22)'); sh.addColorStop(0.95, 'rgba(2,4,15,0.92)');
+    iCtx.fillStyle = sh; iCtx.fillRect(cx - baseR, cy - baseR, baseR * 2, baseR * 2);
+  }
+
+  if (inspCut) {
+    const lList = layersData[inspBody.id] || layersData.earth;
+    for (let i = lList.length - 1; i >= 0; i--) {
+      const l = lList[i];
+      iCtx.fillStyle = l.col;
+      iCtx.beginPath(); iCtx.moveTo(cx, cy);
+      iCtx.arc(cx, cy, baseR * l.r, -Math.PI * 0.52, 0.05);
+      iCtx.closePath(); iCtx.fill();
+      iCtx.strokeStyle = 'rgba(2,6,23,0.65)'; iCtx.lineWidth = 1.5; iCtx.stroke();
+    }
+  }
+  iCtx.restore();
+
+  if (showRings) drawInspRings(true);
+
+  if (inspCut) {
+    const lList = layersData[inspBody.id] || layersData.earth;
+    lList.forEach((l, idx) => {
+      const ang = -0.25 - idx * 0.14;
+      const px = cx + Math.cos(ang) * baseR * (l.r * 0.85);
+      const py = cy + Math.sin(ang) * baseR * (l.r * 0.85);
+      const lx = cx + baseR * 1.12, ly = cy - baseR * (0.2 + idx * 0.22);
+      iCtx.strokeStyle = l.col; iCtx.lineWidth = 1.3;
+      iCtx.beginPath(); iCtx.moveTo(px, py); iCtx.lineTo(lx - 4, ly); iCtx.stroke();
+      iCtx.fillStyle = l.col; iCtx.font = '600 11px sans-serif'; iCtx.textAlign = 'left';
+      iCtx.fillText(l.n, lx, ly + 4);
+    });
+  }
+
+  if (inspMag) {
+    const pe = physExtra[inspBody.id] || physExtra.earth;
+    let magStr = pe.magStrength || 0;
+    if (inspBody.id === 'mars') magStr = isPast ? 1.1 : 0.08;
+    if (inspBody.id === 'earth') magStr = isPast ? 0.35 : 1.0;
+
+    if (magStr > 0.1) {
+      iCtx.save(); iCtx.translate(cx, cy);
+      const mTilt = inspBody.id === 'uranus' ? 0.95 : (inspBody.id === 'neptune' ? 0.75 : 0.18);
+      iCtx.rotate(mTilt);
+      iCtx.lineWidth = 2.4;
+      [1.45, 1.95].forEach(sc => {
+        const rxM = baseR * sc * Math.min(1.3, Math.sqrt(magStr));
+        const ryM = baseR * 1.15;
+        iCtx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+        iCtx.beginPath(); iCtx.ellipse(-rxM * 0.45, 0, rxM * 0.55, ryM, 0, -Math.PI * 0.48, 0); iCtx.stroke();
+        iCtx.beginPath(); iCtx.ellipse(rxM * 0.45, 0, rxM * 0.55, ryM, 0, Math.PI, Math.PI * 1.48); iCtx.stroke();
+        iCtx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        iCtx.beginPath(); iCtx.ellipse(-rxM * 0.45, 0, rxM * 0.55, ryM, 0, 0, Math.PI * 0.48); iCtx.stroke();
+        iCtx.beginPath(); iCtx.ellipse(rxM * 0.45, 0, rxM * 0.55, ryM, 0, Math.PI * 0.52, Math.PI); iCtx.stroke();
+      });
+      iCtx.restore();
+    }
+
+    for (let k = 0; k < 24; k++) {
+      const wx = ((time * 160 + k * 45) % w);
+      const dy = (k - 12) * (baseR * 0.16);
+      const dist = Math.hypot(wx - cx, dy);
+      const shieldR = magStr > 0.1 ? baseR * 1.65 : baseR * 1.02;
+      const deflect = dist < shieldR ? (dy >= 0 ? 1 : -1) * (shieldR - dist) * 0.85 : 0;
+      iCtx.fillStyle = magStr > 0.1 ? '#38bdf8' : '#fb923c';
+      iCtx.beginPath(); iCtx.arc(wx, cy + dy + deflect, 2.4, 0, 6.28); iCtx.fill();
+    }
+  }
+
+  requestAnimationFrame(renderInspect);
 }
 render();
 </script>
