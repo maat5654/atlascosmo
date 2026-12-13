@@ -381,6 +381,10 @@
       <button class="btn glass" id="inspPauseBtn">⏸ Пауза</button>
       <button class="btn glass" id="inspSpeedBtn">1× Скорость</button>
       <button class="btn glass" id="inspResetBtn">↺ Сброс</button>
+    <div id="cutSliderWrap" class="glass" style="display:none;align-items:center;gap:6px;padding:6px 12px;border-radius:50px;font-size:11.5px;">
+      <span>🍰 Раскрыть:</span>
+      <input type="range" id="cutRange" min="0" max="100" value="65" style="width:85px;accent-color:#38bdf8;">
+    </div>
     </div>
   </div>
   <canvas id="inspectCanvas"></canvas>
@@ -574,7 +578,7 @@ function showToast(msg) {
 }
 
 document.getElementById('mobMenu').onclick = () => sideNav.classList.toggle('open');
-document.getElementById('closeCard').onclick = () => { card.style.display = 'none'; selectedId = null; renderList(); };
+document.getElementById('closeCard').onclick = () => { card.style.display = 'none'; };
 document.getElementById('openStoryBtn').onclick = () => { storyModal.style.display = 'flex'; sideNav.classList.remove('open'); };
 document.getElementById('closeStoryBtn').onclick = () => { storyModal.style.display = 'none'; };
 document.getElementById('openAchBtn').onclick = () => { renderAchievements(); achModal.style.display = 'flex'; sideNav.classList.remove('open'); };
@@ -881,8 +885,10 @@ function drawSphere(it) {
   ctx.fillStyle = atmo; ctx.beginPath(); ctx.arc(x, y, r * (1.45 + extraGlow * 0.7), 0, Math.PI * 2); ctx.fill();
 
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
-  const spin = (time * (data.isSun ? 0.15 : 0.45)) % 1, texW = r * 4, texH = r * 2, ox = x - r - spin * (texW / 2);
-  ctx.drawImage(activeTex, ox, y - r, texW, texH); ctx.drawImage(activeTex, ox + texW / 2, y - r, texW, texH);
+    const spin = (time * (data.isSun ? 0.12 : 0.35)) % 2, texW = r * 4, texH = r * 2, ox = x - r - spin * (texW / 2);
+  ctx.drawImage(activeTex, ox, y - r, texW / 2, texH);
+  ctx.save(); ctx.translate(ox + texW, y - r); ctx.scale(-1, 1); ctx.drawImage(activeTex, 0, 0, texW / 2, texH); ctx.restore();
+  ctx.drawImage(activeTex, ox + texW, y - r, texW / 2, texH);
   if (data.id === 'jupiter') {
     const spotScale = 1 + jupBurst * 1.25;
     const spotShift = jupBurst > 0 ? Math.sin(time * 18) * r * 0.42 * jupBurst : Math.sin(time * 0.45) * r * 0.25;
@@ -973,7 +979,8 @@ function handleTap(cx, cy) {
     const it = drawnItems[i];
     if (it.isAst) continue;
     const id = it.data.id;
-    const hitRadius = id === 'saturn' ? (it.r * 2.3 + 18) : (id === 'sun' ? it.r + 4 : (id === 'theia' ? it.r + 36 : (id === 'moon' ? it.r + 16 : it.r + 20)));
+       const mobPad = isMob ? 16 : 0;
+    const hitRadius = id === 'saturn' ? (it.r * 2.3 + 18 + mobPad) : (id === 'sun' ? it.r + 8 + mobPad : (id === 'theia' ? it.r + 38 + mobPad : (id === 'moon' ? it.r + 22 + mobPad : it.r + 22 + mobPad)));
     const dist = Math.hypot(cx - it.x, cy - it.y);
     if (dist <= hitRadius) {
       const score = id === 'sun' ? dist + 24 : (id === 'moon' ? dist + 14 : (id === 'theia' ? dist - 22 : dist));
@@ -1325,7 +1332,7 @@ window.inspectOpen = false;
 const inspectView = document.getElementById('inspect-view');
 const iCanvas = document.getElementById('inspectCanvas'), iCtx = iCanvas.getContext('2d');
 let inspBody = bodies[0], inspZoom = 1, inspSpin = 0, inspTilt = 0.25;
-let inspPaused = false, inspSpeed = 1, inspCut = false, inspMag = false, inspAtmo = true;
+let inspPaused = false, inspSpeed = 1, inspCut = false, cutOpen = 0, cutAngle = -0.35, draggingPiece = false, inspMag = false, inspAtmo = true;
 let inspDragX = null, inspDragY = null, inspPinch = null, inspCardMin = false;
 
 const layersData = {
@@ -1412,7 +1419,12 @@ document.getElementById('openInspectBtn').onclick = () => openInspector();
 document.getElementById('exitInspectBtn').onclick = () => { window.inspectOpen = false; inspectView.style.display = 'none'; };
 document.getElementById('inspLayersBtn').onclick = e => { e.stopPropagation(); document.getElementById('inspDrawer').classList.toggle('open'); };
 document.getElementById('tglInspAtmo').onclick = function() { inspAtmo = !inspAtmo; this.classList.toggle('on', inspAtmo); };
-document.getElementById('tglInspCut').onclick = function() { inspCut = !inspCut; this.classList.toggle('on', inspCut); };
+document.getElementById('tglInspCut').onclick = function() {
+  inspCut = !inspCut; this.classList.toggle('on', inspCut);
+  document.getElementById('cutSliderWrap').style.display = inspCut ? 'flex' : 'none';
+  if (inspCut && cutOpen < 0.2) { cutOpen = 0.65; document.getElementById('cutRange').value = 65; }
+};
+document.getElementById('cutRange').oninput = function() { cutOpen = Number(this.value) / 100; };
 document.getElementById('tglInspMag').onclick = function() { inspMag = !inspMag; this.classList.toggle('on', inspMag); };
 document.getElementById('inspEraBtn').onclick = () => {
   isPast = !isPast;
@@ -1431,32 +1443,48 @@ document.getElementById('toggleInspCardBtn').onclick = function() {
   document.getElementById('inspCardBody').style.display = inspCardMin ? 'none' : 'block';
   this.textContent = inspCardMin ? '+' : '−';
 };
-iCanvas.addEventListener('mousedown', e => { inspDragX = e.clientX; inspDragY = e.clientY; document.getElementById('inspDrawer').classList.remove('open'); });
-iCanvas.addEventListener('mousemove', e => {
-  if (inspDragX !== null) {
-    inspSpin += (e.clientX - inspDragX) * 0.006;
-    inspTilt = Math.max(-0.8, Math.min(0.8, inspTilt + (e.clientY - inspDragY) * 0.005));
-    inspDragX = e.clientX; inspDragY = e.clientY;
+function startInspDrag(x, y) {
+  document.getElementById('inspDrawer').classList.remove('open');
+  const cx = window.innerWidth * 0.5, cy = window.innerHeight * (isMob ? 0.36 : 0.40);
+  const baseR = Math.min(window.innerWidth, window.innerHeight) * (isMob ? 0.25 : 0.23) * inspZoom;
+  const px = cx + Math.cos(cutAngle) * (baseR * (0.45 + cutOpen * 0.65));
+  const py = cy + Math.sin(cutAngle) * (baseR * (0.45 + cutOpen * 0.65));
+  if (inspCut && Math.hypot(x - px, y - py) < baseR * 0.65) {
+    draggingPiece = true;
+  } else {
+    draggingPiece = false; inspDragX = x; inspDragY = y;
   }
-});
-iCanvas.addEventListener('mouseup', () => { inspDragX = inspDragY = null; });
+}
+function moveInspDrag(x, y) {
+  const cx = window.innerWidth * 0.5, cy = window.innerHeight * (isMob ? 0.36 : 0.40);
+  const baseR = Math.min(window.innerWidth, window.innerHeight) * (isMob ? 0.25 : 0.23) * inspZoom;
+  if (draggingPiece) {
+    cutAngle = Math.atan2(y - cy, x - cx);
+    const dist = Math.hypot(x - cx, y - cy);
+    cutOpen = Math.max(0.05, Math.min(1.2, (dist - baseR * 0.35) / (baseR * 0.85)));
+    document.getElementById('cutRange').value = Math.min(100, Math.round(cutOpen * 85));
+  } else if (inspDragX !== null) {
+    inspSpin += (x - inspDragX) * 0.006;
+    inspTilt = Math.max(-0.8, Math.min(0.8, inspTilt + (y - inspDragY) * 0.005));
+    inspDragX = x; inspDragY = y;
+  }
+}
+iCanvas.addEventListener('mousedown', e => startInspDrag(e.clientX, e.clientY));
+iCanvas.addEventListener('mousemove', e => moveInspDrag(e.clientX, e.clientY));
+iCanvas.addEventListener('mouseup', () => { inspDragX = inspDragY = null; draggingPiece = false; });
 iCanvas.addEventListener('wheel', e => { inspZoom = Math.max(0.65, Math.min(2.1, inspZoom - e.deltaY * 0.001)); }, { passive: true });
 iCanvas.addEventListener('touchstart', e => {
-  document.getElementById('inspDrawer').classList.remove('open');
-  if (e.touches.length === 1) { inspDragX = e.touches[0].clientX; inspDragY = e.touches[0].clientY; }
-  else if (e.touches.length === 2) { inspDragX = null; inspPinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+  if (e.touches.length === 1) startInspDrag(e.touches[0].clientX, e.touches[0].clientY);
+  else if (e.touches.length === 2) { inspDragX = null; draggingPiece = false; inspPinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
 }, { passive: true });
 iCanvas.addEventListener('touchmove', e => {
-  if (e.touches.length === 1 && inspDragX !== null) {
-    inspSpin += (e.touches[0].clientX - inspDragX) * 0.007;
-    inspTilt = Math.max(-0.8, Math.min(0.8, inspTilt + (e.touches[0].clientY - inspDragY) * 0.006));
-    inspDragX = e.touches[0].clientX; inspDragY = e.touches[0].clientY;
-  } else if (e.touches.length === 2 && inspPinch) {
+  if (e.touches.length === 1) moveInspDrag(e.touches[0].clientX, e.touches[0].clientY);
+  else if (e.touches.length === 2 && inspPinch) {
     const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
     if (d > 10) { inspZoom = Math.max(0.65, Math.min(2.1, inspZoom * (d / inspPinch))); inspPinch = d; }
   }
 }, { passive: true });
-iCanvas.addEventListener('touchend', () => { inspDragX = inspDragY = inspPinch = null; });
+iCanvas.addEventListener('touchend', () => { inspDragX = inspDragY = inspPinch = null; draggingPiece = false; });
 
 function renderInspect() {
   if (!window.inspectOpen) return;
@@ -1516,15 +1544,16 @@ function renderInspect() {
 
   const activeTex = (isPast && inspBody.pastTex) ? inspBody.pastTex : inspBody.tex;
   iCtx.save(); iCtx.beginPath(); iCtx.arc(cx, cy, baseR, 0, 6.28); iCtx.clip();
-  const sp = ((inspSpin % 1) + 1) % 1, tW = baseR * 4, tH = baseR * 2, ox = cx - baseR - sp * (tW / 2);
-  iCtx.drawImage(activeTex, ox, cy - baseR, tW, tH);
-  iCtx.drawImage(activeTex, ox + tW / 2, cy - baseR, tW, tH);
+    const sp = ((inspSpin % 2) + 2) % 2, tW = baseR * 4, tH = baseR * 2, ox = cx - baseR - sp * (tW / 2);
+  iCtx.drawImage(activeTex, ox, cy - baseR, tW / 2, tH);
+  iCtx.save(); iCtx.translate(ox + tW, cy - baseR); iCtx.scale(-1, 1); iCtx.drawImage(activeTex, 0, 0, tW / 2, tH); iCtx.restore();
+  iCtx.drawImage(activeTex, ox + tW, cy - baseR, tW / 2, tH);
 
   if (inspAtmo) {
     if (inspBody.isSun) {
       const spots = [{ a: 0.2, y: -0.22, r: 0.11 }, { a: 0.45, y: 0.18, r: 0.14 }, { a: 0.72, y: -0.1, r: 0.09 }, { a: 0.9, y: 0.28, r: 0.12 }];
       spots.forEach(pt => {
-        const sx = cx - baseR + (((pt.a + sp) % 1) * baseR * 2);
+        const sx = cx - baseR + (((pt.a + sp * 0.5) % 1) * baseR * 2);
         const sy = cy + pt.y * baseR;
         iCtx.fillStyle = 'rgba(124, 45, 18, 0.75)';
         iCtx.beginPath(); iCtx.ellipse(sx, sy, baseR * pt.r * 1.3, baseR * pt.r, 0.2, 0, 6.28); iCtx.fill();
@@ -1536,7 +1565,7 @@ function renderInspect() {
       aur.addColorStop(0, 'rgba(52, 211, 153, 0.85)'); aur.addColorStop(1, 'rgba(52, 211, 153, 0)');
       iCtx.fillStyle = aur; iCtx.fillRect(cx - baseR * 0.6, cy - baseR, baseR * 1.2, baseR * 0.32);
     } else if (inspBody.id === 'jupiter') {
-      const jx = cx - baseR + (((0.45 + sp) % 1) * baseR * 2);
+      const jx = cx - baseR + (((0.45 + sp * 0.5) % 1) * baseR * 2);
       iCtx.fillStyle = '#dc2626';
       iCtx.beginPath(); iCtx.ellipse(jx, cy + baseR * 0.26, baseR * 0.26, baseR * 0.15, 0, 0, 6.28); iCtx.fill();
       iCtx.strokeStyle = '#fed7aa'; iCtx.lineWidth = 3; iCtx.stroke();
@@ -1549,18 +1578,53 @@ function renderInspect() {
     iCtx.fillStyle = sh; iCtx.fillRect(cx - baseR, cy - baseR, baseR * 2, baseR * 2);
   }
 
+    iCtx.restore(); // Закрываем обрезку шара, чтобы кусок свободно вылетал за границы!
+
   if (inspCut) {
     const lList = layersData[inspBody.id] || layersData.earth;
+    const span = 0.62;
+    const sA = cutAngle - span * 0.5, eA = cutAngle + span * 0.5;
+
+    // 1. Тёмная объёмная ниша внутри самой планеты (эффект глубины)
+    iCtx.save();
+    iCtx.fillStyle = '#050814';
+    iCtx.beginPath(); iCtx.moveTo(cx, cy); iCtx.arc(cx, cy, baseR * 0.99, sA, eA); iCtx.closePath(); iCtx.fill();
+
+    // Объёмные 3D-стенки ниши с перспективой к центру
+    const depthShiftX = -Math.cos(cutAngle) * baseR * 0.14;
+    const depthShiftY = -Math.sin(cutAngle) * baseR * 0.14;
+    for (let i = lList.length - 1; i >= 0; i--) {
+      const l = lList[i];
+      const rLayer = baseR * l.r;
+      iCtx.fillStyle = l.col;
+      iCtx.beginPath();
+      iCtx.moveTo(cx + depthShiftX * (1 - l.r), cy + depthShiftY * (1 - l.r));
+      iCtx.arc(cx + depthShiftX * (1 - l.r), cy + depthShiftY * (1 - l.r), rLayer, sA, eA);
+      iCtx.closePath(); iCtx.fill();
+      iCtx.strokeStyle = 'rgba(2, 6, 23, 0.75)'; iCtx.lineWidth = 1.6; iCtx.stroke();
+    }
+    iCtx.restore();
+
+    // 2. Выдвинутый 3D-кусок планеты, который можно схватить и тянуть!
+    const pull = baseR * (0.12 + cutOpen * 0.68);
+    const px = cx + Math.cos(cutAngle) * pull, py = cy + Math.sin(cutAngle) * pull;
+    iCtx.save();
+    iCtx.shadowColor = 'rgba(0, 0, 0, 0.85)'; iCtx.shadowBlur = 22;
     for (let i = lList.length - 1; i >= 0; i--) {
       const l = lList[i];
       iCtx.fillStyle = l.col;
-      iCtx.beginPath(); iCtx.moveTo(cx, cy);
-      iCtx.arc(cx, cy, baseR * l.r, -Math.PI * 0.52, 0.05);
-      iCtx.closePath(); iCtx.fill();
-      iCtx.strokeStyle = 'rgba(2,6,23,0.65)'; iCtx.lineWidth = 1.5; iCtx.stroke();
+      iCtx.beginPath(); iCtx.moveTo(px, py); iCtx.arc(px, py, baseR * l.r, sA, eA); iCtx.closePath(); iCtx.fill();
+      iCtx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; iCtx.lineWidth = 1.4; iCtx.stroke();
     }
+    // Подсказка-маркер на самом куске, за который можно тянуть
+    const gripX = px + Math.cos(cutAngle) * (baseR * 0.55);
+    const gripY = py + Math.sin(cutAngle) * (baseR * 0.55);
+    iCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    iCtx.beginPath(); iCtx.arc(gripX, gripY, 12, 0, 6.28); iCtx.fill();
+    iCtx.fillStyle = '#fff'; iCtx.font = 'bold 11px sans-serif'; iCtx.textAlign = 'center';
+    iCtx.fillText('⇄', gripX, gripY + 4);
+    iCtx.restore();
   }
-  iCtx.restore();
 
   if (showRings) drawInspRings(true);
 
